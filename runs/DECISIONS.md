@@ -37,3 +37,12 @@ Release (d) only if d − c on full dev has a 95% CI entirely above 0; otherwise
   - (a) 0.876 (0.868–0.883)
   - (b) 0.595 (0.576–0.617)
   - (c) 0.887 (0.878–0.894)
+
+## 2026-12-11 00:05: pre-registered ablation (e), result
+- **Test micro-F1:** 0.513 (0.493–0.535).
+  - vs B1: +0.215, paired CI [+0.196, +0.232].
+  - vs B2 (397B): +0.101, CI [+0.089, +0.113]. 2,028 docs.
+- **By slice (reported separately per the plan):**
+  - judgment 0.760 (B1 0.389, B2 0.583, c 0.869);
+  - preamble 0.183 (B1 0.165, B2 0.126, c 0.920).
+- **Interpretation:** the claim holds. Adaptive Data alone lifts the 4B model well above both baselines. The weakness is preambles, which had almost no preamble training labels.

@@ -169,13 +169,25 @@ All rows are scored on the full InLegalNER dev split (1,074 rows).
 | (b) | Adaption-built Supreme Court data only (2,222 rows) | AutoScientist search | 0.602 |
 | **(c)** | InLegalNER + (b) | AutoScientist search (chose 4 epochs) | **0.907** |
 | (d) | InLegalNER + (b) + Adaption-built High Court data (2,120 rows) | fixed, identical to (c) | 0.909 |
-| (e) | Adaptive Data labels only (11,265 rows; no InLegalNER-trained model involved) | fixed, identical to (c) | <!-- TODO(e) --> pending |
+| (e) | Adaptive Data labels only (11,265 rows; no InLegalNER-trained model involved) | fixed, identical to (c) | 0.517 |
 
 **How to read this honestly:**
 - **(c) vs (a).** (c) beats (a) by +0.013 on dev (paired CI +0.006 to +0.020). The control run (a′) uses InLegalNER alone with (c)'s exact hyperparameters, and it scores the same as (c): Δ = +0.0001, CI −0.005 to +0.005. So that gain came from the 4th epoch, not from the added data.
 - **(d) vs (c).** Adding High Court passages is also a statistical tie with (c): Δ = +0.002, CI −0.010 to +0.007. It is directionally better on district-court text and on organisations, precedents and statutes, but none of these differences is significant.
 - **Takeaway.** With 11k expert-labelled rows already in training, InLegalNER dev is near the ceiling its own label noise allows. Extra silver data does not move it.
-- **(e) asks the opposite question.** How far does Adaption's Adaptive Data alone take the base model, with no expert-labelled training set at all? <!-- TODO(e): fill result and interpretation -->
+- **(e) asks the opposite question.** How far does Adaption's Adaptive Data alone take the base model, with no expert-labelled training set at all? This test was pre-registered in `DECISIONS.md` before launch. On test:
+
+| Test micro-F1 | all (4,501) | judgment sentences (4,060) | preambles (441) |
+|---|---|---|---|
+| Qwen3.5-4B, untuned | 0.298 | 0.389 | 0.165 |
+| Qwen3.5-397B, zero-shot with type definitions | 0.412 | 0.583 | 0.126 |
+| **(e) Adaptive Data labels only** | **0.513** (0.493–0.535) | **0.760** | 0.183 |
+| (c) released model, expert data | 0.887 | 0.869 | 0.920 |
+
+- **Against both baselines:** with no expert-labelled training rows (only the 16 Blueprint few-shots), (e) beats the untuned base by **+0.215** (paired CI +0.196 to +0.232) and the 100× larger 397B model by **+0.101** (CI +0.089 to +0.113).
+- **On judgment sentences:** (e) closes about three quarters of the gap between the untuned model and the expert-trained one.
+- **Where it fails is preambles.** (e)'s only preamble labels were 292 Supreme Court preambles labelled from official records, which cover parties and judges only. Adaptive Data's own preamble labels were too noisy to use: F1 about 0.19 in our pilot. So (e) never learned the dense LAWYER, CASE_NUMBER and COURT conventions of InLegalNER preambles.
+- **Next step:** a Blueprint specialised for preambles is the obvious next improvement.
 
 ## Limitations
 
