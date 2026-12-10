@@ -1,0 +1,18 @@
+{
+ "id": "pavanbasheerabad/nyaya-extract-reproduce",
+ "title": "Nyaya-Extract: reproduce the headline result",
+ "code_file": "reproduce.ipynb",
+ "language": "python",
+ "kernel_type": "notebook",
+ "is_private": true,
+ "enable_gpu": true,
+ "enable_internet": true,
+ "dataset_sources": [
+  "pavanbasheerabad/nyaya-extract-silver-legal-ner"
+ ],
+ "model_sources": [
+  "pavanbasheerabad/nyaya-extract/transformers/4b/1"
+ ],
+ "competition_sources": [],
+ "kernel_sources": []
+}

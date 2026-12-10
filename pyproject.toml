@@ -1,0 +1,32 @@
+[project]
+name = "nyaya-extract"
+version = "0.1.0"
+description = "Add your description here"
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.16.0",
+    "adaption>=0.21.0",
+    "boto3>=1.44.22",
+    "datasets>=5.2.0",
+    "datasketch>=2.0.0",
+    "huggingface-hub>=2.6.0",
+    "kaggle>=2.2.5",
+    "mlx-lm>=0.32.2",
+    "pandas>=3.1.2",
+    "peft>=0.22.0",
+    "pyarrow>=26.0.1",
+    "pymupdf>=2.2",
+    "pytest>=9.2.0",
+    "python-dotenv>=1.2.4",
+    "rapidfuzz>=3.14.7",
+    "torch>=2.15.0",
+    "transformers>=5.27.0",
+    "zstandard>=0.26.0",
+]
+
+[project.scripts]
+nyaya-extract = "nyaya_extract:main"
+
+[build-system]
+requires = ["uv_build>=0.12.21,<0.13.0"]
+build-backend = "uv_build"

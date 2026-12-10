@@ -1,0 +1,91 @@
+---
+license: cc-by-4.0
+language:
+- en
+task_categories:
+- token-classification
+- text-generation
+tags:
+- legal
+- indian-law
+- named-entity-recognition
+- silver-labels
+- adaption
+size_categories:
+- 10K<n<100K
+configs:
+- config_name: adaptive_only
+  data_files: data/adaptive_only.jsonl
+- config_name: sc_consensus
+  data_files: data/sc_consensus.jsonl
+- config_name: hc_consensus
+  data_files: data/hc_consensus.jsonl
+---
+
+# Nyaya-Extract silver data: Indian judgment passages labelled with Adaption Adaptive Data
+
+These are **silver-labelled** (machine-labelled, not expert-annotated) legal entities over passages from **pre-2017 Indian Supreme Court and High Court judgments**. They were built for [Nyaya-Extract-4B](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b) with Adaption's **Adaptive Data**. The labels follow the 14-type InLegalNER scheme and are stored as spans copied word for word from the passage.
+
+| Config | Rows | Entities | Who labelled it |
+|---|---|---|---|
+| `adaptive_only` | 11,265 | 39,443 | Adaptive Data alone (judgment passages), plus 292 Supreme Court preambles labelled from official court metadata |
+| `sc_consensus` | 2,222 | 5,283 | Supreme Court passages where Adaptive Data and a second model agree exactly, plus the 292 metadata-labelled preambles |
+| `hc_consensus` | 2,120 | 4,688 | High Court passages where Adaptive Data and a second model agree exactly |
+
+## How it was built
+
+1. **Source text.** Judgment PDFs come from the AWS Open Data Registry (Dattam Labs, **CC-BY-4.0**). The Supreme Court sample covers 2005–2016, 480 judgments. The High Court sample covers 2012–2016, 808 judgments across 23 High Courts.
+   - Only judgments from before 2017 are used, so the data predates the InLegalNER test period.
+   - Text is extracted with PyMuPDF. Page furniture is removed: margin letters, running heads, repeated headers and page numbers.
+   - The text is then split into passages of 120–600 characters.
+   - For High Court documents, passages containing cues for weak entity types (banks, departments, villages, case numbers and similar) are favoured, up to 70% per document. These cues are used only to choose passages, never as labels.
+2. **Labelling with Adaptive Data.** Labels are produced by Adaptive Data under a written **Blueprint**:
+   - the 14 type definitions;
+   - a convention policy, for example: spans are copied verbatim; generic "the court" and "(supra)" are not labelled; DATE means calendar dates only; lawyers are labelled only in preambles;
+   - 16 few-shot examples from InLegalNER **train**.
+
+   Prompt rephrasing, deduplication and reasoning traces were turned off, and output length was set to minimal.
+3. **Verification.** Rows are dropped for invalid JSON, unknown types, or a span not found verbatim in the passage. Preamble rows are also dropped if a party appears to be in the wrong role when checked against the official metadata. Rejection rates:
+   - Supreme Court: 16 of 5,668 rows.
+   - High Court: 75 of 5,396 rows.
+4. **Preambles labelled from official records.** Supreme Court preambles were parsed structurally:
+   - PETITIONER is the text before "v.", RESPONDENT the text after it, and JUDGE comes from the bench brackets.
+   - A preamble was kept only if its parties and a judge fuzzy-match the court's official metadata (292 of 480 kept).
+5. **Consensus (configs `*_consensus` only).** A passage is kept only if Adaptive Data and a second annotator produce exactly the same multiset of entities. The agreement rate was 41% for Supreme Court passages and 50% for High Court passages; see `reports/`. ⚠️ The second annotator was a Qwen3.5-4B model fine-tuned on InLegalNER train, so these configs are **partly distilled from InLegalNER**. Use `adaptive_only` if you need labels with no InLegalNER-trained model involved.
+6. **Decontamination.** Every row was checked against InLegalNER dev and test with MinHash LSH (word 5-grams, Jaccard threshold 0.5). **0 near-duplicates** were found.
+7. **Balancing.** Rows with no entities were downsampled to about 20%, matching InLegalNER train. Rows on which both annotators found nothing are easy to agree on, so without this they were overrepresented.
+
+## Row format
+
+```json
+{"id": "S_2005_2_1057_1070#p24", "doc": "...", "year": 2005, "source": "judgment",
+ "text": "Aruneshwar Gupta submitted that ...",
+ "entities": [{"type": "OTHER_PERSON", "text": "Aruneshwar Gupta"}, ...],
+ "label_source": "consensus_adaptive_data+run_a",
+ "meta": {"petitioner": "...", "respondent": "...", "judge": "...", "decision_date": "..."}}
+```
+
+Entities are listed in order of appearance, with repeats. Offsets are not stored; recover them with `text.find(span)`.
+`label_source` is `adaptive_data`, `official_metadata` or `consensus_adaptive_data+<annotator 2>`.
+
+## What it is good for, and what it is not
+
+- **Good for:**
+  - Pre-training or augmenting Indian legal NER and extraction models on Supreme Court and High Court text that InLegalNER does not contain.
+  - Studying how silver labels compare with expert labels. Our ablation, reported in the model card, shows:
+    - Adding the consensus configs to InLegalNER train gave **no measurable gain** on InLegalNER dev at equal hyperparameters.
+    - `adaptive_only` alone gives <!-- TODO(e) -->.
+- **Not for:** evaluation. These are silver labels. Use the expert-annotated InLegalNER dev and test splits to measure models.
+- **Known label biases:**
+  - **Consensus filtering favours easy rows.** ORG, GPE and COURT had the lowest agreement, so they are underrepresented in the consensus configs.
+  - **LAWYER conventions differ.** Adaptive Data sometimes labels LAWYER inside judgment passages, whereas InLegalNER labels lawyers only in preambles.
+
+## Personal data
+
+These passages come from public court judgments and contain the names of parties, witnesses, lawyers and judges as published by the courts. No further anonymisation was applied. If you find a passage that identifies someone who should have been anonymised (for example a victim in a sexual-offence case), please open a discussion on this repository and it will be removed.
+
+## Licence and attribution
+
+- **Licence:** CC-BY-4.0, which covers the passages and the labels.
+- **Judgment text:** Indian Supreme Court Judgments and Indian High Court Judgments, AWS Open Data Registry, maintained by Dattam Labs, CC-BY-4.0.
+- **Label scheme and few-shot examples:** InLegalNER (Kalamkar et al., NLLP 2022), MIT. InLegalNER is **not** redistributed in this Hugging Face dataset. The Kaggle copy adds a `reproduce/` folder with the converted InLegalNER test split (MIT, attributed in `LICENSE-InLegalNER.txt`), so the Kaggle reproduce notebook can run without a gated download. Get it from [opennyaiorg/InLegalNER](https://huggingface.co/datasets/opennyaiorg/InLegalNER).

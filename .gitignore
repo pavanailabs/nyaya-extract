@@ -1,0 +1,17 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+data/inlegalner/
+data/raw_judgments/
+runs/*/checkpoints/
+*.safetensors
+models/
+data/raw_hc/
+release/out/
+# datasets and predictions are published on HF/Kaggle, not in git
+data/
+runs/**/*.jsonl
+runs/*.log
+!runs/adaption_log.public.jsonl
+kaggle/**/preds.jsonl
