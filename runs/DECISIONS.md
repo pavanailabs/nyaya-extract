@@ -136,3 +136,10 @@ The diagnosis below uses **dev and train only**.
   - Test scored by Dec 13, 12:00.
   - If any step misses its time by more than 12 hours, **drop (f)**. The cards report whatever stage was reached; the MVP release is unaffected.
 - **Not allowed.** Changing the gates, the success criterion, the training mix or the 292-row decision after the pilot gate passes, or looking at dev or test predictions for (f) before training finishes.
+
+## 2026-12-11 13:17: (f) pilot gate, Blueprint preamble-v1: **GO**
+- 100 InLegalNER-train preambles (seed 13, disjoint from the 8 few-shots). Adaptive Data dataset `f1b95e91-8fb6-4124-b95b-630c718503c0`, 1 credit.
+- Gated micro-F1 on all 100 rows: **0.750** (CI 0.688–0.811), against the gate of 0.60. Precision 0.789, recall 0.715. Keep rate 0.91. Ungated F1 0.770.
+- By type: LAWYER 0.906, JUDGE 0.907, COURT 0.704, PETITIONER 0.693, RESPONDENT 0.630.
+- For comparison, the judgment Blueprint scored 0.198 on train preambles.
+- v1 is frozen. No revisions were needed. Next: extract High Court preambles and run the full labelling job.

@@ -64,6 +64,14 @@ def cmd_make(a) -> None:
     print(f"{len(rows)} rows -> {a.out}")
 
 
+def _blueprint(name: str) -> str:
+    if name == "judgment":
+        return blueprint()
+    from .preamble_f import blueprint as preamble_blueprint
+
+    return preamble_blueprint(name)
+
+
 def cmd_launch(a) -> None:
     from .adaption_client import client, log, upload_file, wait_dataset
 
@@ -74,13 +82,13 @@ def cmd_launch(a) -> None:
     params = dict(
         column_mapping={"prompt": "prompt"},
         recipe_specification={"recipes": {"prompt_rephrase": False, "deduplication": False, "reasoning_traces": False}},
-        brand_controls={"blueprint": blueprint(), "length": "minimal"},
+        brand_controls={"blueprint": _blueprint(a.blueprint), "length": "minimal"},
         training_type="instruction_dataset",
         estimate=a.estimate,
         job_specification={"idempotency_key": f"{a.name}-adapt-v1"},
     )
     r = c.datasets.adapt(ds, **params)
-    log("datasets.adapt", {"dataset_id": ds, **{k: v for k, v in params.items() if k != "brand_controls"}, "blueprint_chars": len(params["brand_controls"]["blueprint"])}, r)
+    log("datasets.adapt", {"dataset_id": ds, **{k: v for k, v in params.items() if k != "brand_controls"}, "blueprint": a.blueprint, "blueprint_chars": len(params["brand_controls"]["blueprint"])}, r)
     print(json.dumps({"dataset_id": ds, **r.model_dump(mode="json", exclude={"blueprint"})}, indent=1))
 
 
@@ -119,6 +127,7 @@ def main() -> None:
     l.add_argument("--name", required=True)
     l.add_argument("--dataset-id")
     l.add_argument("--estimate", action="store_true")
+    l.add_argument("--blueprint", default="judgment", help="judgment (default) or preamble-v1 / -v2 / -v3")
     fe = sp.add_parser("fetch")
     fe.add_argument("--dataset-id", required=True)
     fe.add_argument("--input", required=True)
