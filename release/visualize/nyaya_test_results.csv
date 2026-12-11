@@ -104,6 +104,41 @@ Qwen3.5-397B zero-shot,preamble,LAWYER,0.0284,0.0337,0.0245,1798
 (e) Adaptive Data only,preamble,RESPONDENT,0.3472,0.3946,0.3099,1081
 (e) Adaptive Data only,preamble,JUDGE,0.4178,0.4333,0.4033,548
 (e) Adaptive Data only,preamble,LAWYER,0.0774,0.0847,0.0712,1798
+(f) Adaptive Data only + preamble Blueprint,all,ALL (micro),0.7966,0.7747,0.8198,
+(f) Adaptive Data only + preamble Blueprint,all,COURT,0.8259,0.8363,0.8157,1221
+(f) Adaptive Data only + preamble Blueprint,all,PETITIONER,0.7959,0.7847,0.8074,862
+(f) Adaptive Data only + preamble Blueprint,all,RESPONDENT,0.7673,0.7559,0.779,1113
+(f) Adaptive Data only + preamble Blueprint,all,JUDGE,0.8411,0.822,0.861,590
+(f) Adaptive Data only + preamble Blueprint,all,LAWYER,0.9502,0.9411,0.9594,1798
+(f) Adaptive Data only + preamble Blueprint,all,DATE,0.9616,0.9445,0.9793,1112
+(f) Adaptive Data only + preamble Blueprint,all,ORG,0.6158,0.5456,0.7068,914
+(f) Adaptive Data only + preamble Blueprint,all,GPE,0.6935,0.6437,0.7517,721
+(f) Adaptive Data only + preamble Blueprint,all,STATUTE,0.9275,0.911,0.9446,975
+(f) Adaptive Data only + preamble Blueprint,all,PROVISION,0.8789,0.8422,0.9189,1220
+(f) Adaptive Data only + preamble Blueprint,all,PRECEDENT,0.6805,0.658,0.7046,650
+(f) Adaptive Data only + preamble Blueprint,all,CASE_NUMBER,0.7492,0.6572,0.8711,667
+(f) Adaptive Data only + preamble Blueprint,all,WITNESS,0.577,0.5194,0.6489,413
+(f) Adaptive Data only + preamble Blueprint,all,OTHER_PERSON,0.5508,0.6356,0.486,1109
+(f) Adaptive Data only + preamble Blueprint,judgment,ALL (micro),0.7595,0.7321,0.7891,
+(f) Adaptive Data only + preamble Blueprint,judgment,COURT,0.8122,0.8264,0.7985,799
+(f) Adaptive Data only + preamble Blueprint,judgment,PETITIONER,0.4941,0.3962,0.6562,64
+(f) Adaptive Data only + preamble Blueprint,judgment,RESPONDENT,0.36,0.2647,0.5625,32
+(f) Adaptive Data only + preamble Blueprint,judgment,JUDGE,0.2832,0.2254,0.381,42
+(f) Adaptive Data only + preamble Blueprint,judgment,DATE,0.9719,0.9646,0.9793,1112
+(f) Adaptive Data only + preamble Blueprint,judgment,ORG,0.6158,0.5456,0.7068,914
+(f) Adaptive Data only + preamble Blueprint,judgment,GPE,0.6989,0.653,0.7517,721
+(f) Adaptive Data only + preamble Blueprint,judgment,STATUTE,0.9298,0.9155,0.9446,975
+(f) Adaptive Data only + preamble Blueprint,judgment,PROVISION,0.8813,0.8467,0.9189,1220
+(f) Adaptive Data only + preamble Blueprint,judgment,PRECEDENT,0.6805,0.658,0.7046,650
+(f) Adaptive Data only + preamble Blueprint,judgment,CASE_NUMBER,0.7752,0.6983,0.8711,667
+(f) Adaptive Data only + preamble Blueprint,judgment,WITNESS,0.577,0.5194,0.6489,413
+(f) Adaptive Data only + preamble Blueprint,judgment,OTHER_PERSON,0.5528,0.6409,0.486,1109
+(f) Adaptive Data only + preamble Blueprint,preamble,ALL (micro),0.8682,0.8591,0.8776,
+(f) Adaptive Data only + preamble Blueprint,preamble,COURT,0.8514,0.8544,0.8483,422
+(f) Adaptive Data only + preamble Blueprint,preamble,PETITIONER,0.8284,0.8374,0.8195,798
+(f) Adaptive Data only + preamble Blueprint,preamble,RESPONDENT,0.7861,0.7868,0.7854,1081
+(f) Adaptive Data only + preamble Blueprint,preamble,JUDGE,0.8986,0.8995,0.8978,548
+(f) Adaptive Data only + preamble Blueprint,preamble,LAWYER,0.9557,0.952,0.9594,1798
 (c) Nyaya-Extract released,all,ALL (micro),0.8868,0.8897,0.8839,
 (c) Nyaya-Extract released,all,COURT,0.9168,0.9271,0.9066,1221
 (c) Nyaya-Extract released,all,PETITIONER,0.8737,0.8933,0.855,862
