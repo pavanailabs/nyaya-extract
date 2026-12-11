@@ -8,6 +8,7 @@
 | Dataset | https://huggingface.co/datasets/pbasheerabad/nyaya-extract-silver-legal-ner · https://www.kaggle.com/datasets/pavanbasheerabad/nyaya-extract-silver-legal-ner |
 | Reproduce on a free Kaggle GPU | https://www.kaggle.com/code/pavanbasheerabad/nyaya-extract-reproduce-the-headline-result |
 | Code | https://github.com/pavanailabs/nyaya-extract |
+| 3-minute video | https://www.linkedin.com/posts/pavan-b-070b01455_adaptiveintelligence-adaption-legalai-ugcPost-7537212591253946369-xEz8/ |
 
 ## 1. Measurable improvement over baseline
 

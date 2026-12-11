@@ -9,6 +9,7 @@
 | **Nyaya-Extract-4B** | **0.887** (95% CI 0.878–0.894) |
 | Ablation (f-strict): the same 4B model trained on Adaptive Data labels only (plus 292 headers from official records) | 0.791 (95% CI 0.779–0.801) |
 
+- **Watch the 3-minute video:** [LinkedIn post](https://www.linkedin.com/posts/pavan-b-070b01455_adaptiveintelligence-adaption-legalai-ugcPost-7537212591253946369-xEz8/)
 - **Model:** [huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b) · Kaggle `pavanbasheerabad/nyaya-extract`
 - **Data:** [huggingface.co/datasets/pbasheerabad/nyaya-extract-silver-legal-ner](https://huggingface.co/datasets/pbasheerabad/nyaya-extract-silver-legal-ner) · Kaggle `pavanbasheerabad/nyaya-extract-silver-legal-ner`
 - **Reproduce on a Kaggle GPU:** [`kaggle/reproduce/reproduce.ipynb`](kaggle/reproduce/reproduce.ipynb)
