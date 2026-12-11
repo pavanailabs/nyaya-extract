@@ -207,7 +207,16 @@ All rows are scored on the full InLegalNER dev split (1,074 rows).
 
 - **Adaptive Data.** We labelled 11,000+ raw Supreme Court and High Court passages (AWS Open Data, CC-BY-4.0) under a written **Blueprint**. The Blueprint holds the type definitions, a convention policy and 16 InLegalNER-train few-shot examples.
 - **AutoScientist.** Hyperparameter search and LoRA training for every run in the ablation. The adapters were exported and merged with verified non-zero weight deltas.
-- **Visualize.** <!-- TODO(visualize): screenshots + one-line description of each view -->
+- **Visualize.** We charted the results and the dataset with Adaption Visualize. It answers chart requests in plain language over datasets uploaded to the platform: we uploaded the per-type test scores and an entity-count table, both in [`release/visualize/`](https://github.com/pavanailabs/nyaya-extract/tree/main/release/visualize).
+  - **Test F1 by entity type, four models.** The released model leads on every type. The Adaptive-Data-only model (e) beats both baselines on 12 of 14 types; it loses on LAWYER and, narrowly, CASE_NUMBER.
+
+    ![Test F1 by entity type and model (Adaption Visualize)](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b/resolve/main/visualize/01_test_f1_by_type.png)
+  - **Judgment sentences vs preambles.** Adaptive Data alone gets within 0.11 of the expert-trained model on judgment text, but scores near the baselines on preambles. That gap is what ablation (f) targets.
+
+    ![F1 on judgments vs preambles (Adaption Visualize)](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b/resolve/main/visualize/02_judgment_vs_preamble.png)
+  - **What the Adaption-built dataset contains.** 49,414 entities across the 14 types. 80% of them are in `adaptive_only`, the config labelled by Adaptive Data alone.
+
+    ![Entities in the Adaption-built dataset (Adaption Visualize)](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b/resolve/main/visualize/03_dataset_entities_by_type.png)
 - **Reproducibility.** Every Adaption API call is logged in [`runs/adaption_log.public.jsonl`](https://github.com/pavanailabs/nyaya-extract/blob/main/runs/adaption_log.public.jsonl) (pre-signed upload URLs redacted). Code: [github.com/pavanailabs/nyaya-extract](https://github.com/pavanailabs/nyaya-extract).
 
 ## Citation and attribution

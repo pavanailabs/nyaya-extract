@@ -13,6 +13,7 @@ Usage: python -m nyaya_extract.build_release --model-dir models/run_c [--allow-t
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import os
 import shutil
@@ -84,6 +85,8 @@ def build_model(model_dir: str, out: str, allow: bool) -> None:
     json.dump(cfg, open(os.path.join(ad, "adapter_config.json"), "w"), indent=2)
     _copy(card, os.path.join(m, "README.md"))
     _copy("runs/DECISIONS.md", os.path.join(m, "DECISIONS.md"))
+    for png in sorted(glob.glob("release/visualize/*.png")):  # Adaption Visualize charts, linked from the card
+        _copy(png, os.path.join(m, "visualize", os.path.basename(png)))
     for name, src in RESULTS.items():
         if os.path.exists(src):
             _copy(src, os.path.join(m, "results", name))

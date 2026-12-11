@@ -1,0 +1,141 @@
+model,slice,entity_type,f1,precision,recall,support
+Qwen3.5-4B untuned,all,ALL (micro),0.2983,0.2513,0.3669,
+Qwen3.5-4B untuned,all,COURT,0.5088,0.4347,0.6134,1221
+Qwen3.5-4B untuned,all,PETITIONER,0.3302,0.2715,0.4211,862
+Qwen3.5-4B untuned,all,RESPONDENT,0.1709,0.2891,0.1213,1113
+Qwen3.5-4B untuned,all,JUDGE,0.2044,0.215,0.1949,590
+Qwen3.5-4B untuned,all,LAWYER,0.1781,0.183,0.1735,1798
+Qwen3.5-4B untuned,all,DATE,0.643,0.4914,0.9299,1112
+Qwen3.5-4B untuned,all,ORG,0.2481,0.1587,0.5678,914
+Qwen3.5-4B untuned,all,GPE,0.2652,0.2057,0.3731,721
+Qwen3.5-4B untuned,all,STATUTE,0.2834,0.2272,0.3764,975
+Qwen3.5-4B untuned,all,PROVISION,0.2627,0.5232,0.1754,1220
+Qwen3.5-4B untuned,all,PRECEDENT,0.0088,0.0156,0.0062,650
+Qwen3.5-4B untuned,all,CASE_NUMBER,0.267,0.1625,0.7466,667
+Qwen3.5-4B untuned,all,WITNESS,0.1759,0.151,0.2107,413
+Qwen3.5-4B untuned,all,OTHER_PERSON,0.2388,0.2692,0.2146,1109
+Qwen3.5-4B untuned,judgment,ALL (micro),0.3894,0.352,0.4357,
+Qwen3.5-4B untuned,judgment,COURT,0.5395,0.4552,0.6621,799
+Qwen3.5-4B untuned,judgment,PETITIONER,0.1016,0.0575,0.4375,64
+Qwen3.5-4B untuned,judgment,RESPONDENT,0.0104,0.0063,0.0312,32
+Qwen3.5-4B untuned,judgment,JUDGE,0.198,0.1695,0.2381,42
+Qwen3.5-4B untuned,judgment,DATE,0.8078,0.7141,0.9299,1112
+Qwen3.5-4B untuned,judgment,ORG,0.3461,0.2489,0.5678,914
+Qwen3.5-4B untuned,judgment,GPE,0.4424,0.5434,0.3731,721
+Qwen3.5-4B untuned,judgment,STATUTE,0.3027,0.2531,0.3764,975
+Qwen3.5-4B untuned,judgment,PROVISION,0.2668,0.5573,0.1754,1220
+Qwen3.5-4B untuned,judgment,PRECEDENT,0.0117,0.1212,0.0062,650
+Qwen3.5-4B untuned,judgment,CASE_NUMBER,0.4431,0.315,0.7466,667
+Qwen3.5-4B untuned,judgment,WITNESS,0.1814,0.1593,0.2107,413
+Qwen3.5-4B untuned,judgment,OTHER_PERSON,0.275,0.3826,0.2146,1109
+Qwen3.5-4B untuned,preamble,ALL (micro),0.1654,0.1268,0.238,
+Qwen3.5-4B untuned,preamble,COURT,0.4476,0.3922,0.5213,422
+Qwen3.5-4B untuned,preamble,PETITIONER,0.4066,0.3941,0.4198,798
+Qwen3.5-4B untuned,preamble,RESPONDENT,0.1931,0.4365,0.124,1081
+Qwen3.5-4B untuned,preamble,JUDGE,0.2051,0.2206,0.1916,548
+Qwen3.5-4B untuned,preamble,LAWYER,0.1863,0.201,0.1735,1798
+Qwen3.5-397B zero-shot,all,ALL (micro),0.4124,0.3304,0.5485,
+Qwen3.5-397B zero-shot,all,COURT,0.4834,0.3964,0.6192,1221
+Qwen3.5-397B zero-shot,all,PETITIONER,0.3948,0.3822,0.4084,862
+Qwen3.5-397B zero-shot,all,RESPONDENT,0.2345,0.2401,0.2291,1113
+Qwen3.5-397B zero-shot,all,JUDGE,0.0776,0.0772,0.078,590
+Qwen3.5-397B zero-shot,all,LAWYER,0.0262,0.0282,0.0245,1798
+Qwen3.5-397B zero-shot,all,DATE,0.6675,0.506,0.9802,1112
+Qwen3.5-397B zero-shot,all,ORG,0.3922,0.2652,0.7527,914
+Qwen3.5-397B zero-shot,all,GPE,0.316,0.1993,0.7628,721
+Qwen3.5-397B zero-shot,all,STATUTE,0.7716,0.6797,0.8923,975
+Qwen3.5-397B zero-shot,all,PROVISION,0.7067,0.6329,0.8,1220
+Qwen3.5-397B zero-shot,all,PRECEDENT,0.4968,0.4006,0.6538,650
+Qwen3.5-397B zero-shot,all,CASE_NUMBER,0.3892,0.2519,0.8561,667
+Qwen3.5-397B zero-shot,all,WITNESS,0.2469,0.2041,0.3123,413
+Qwen3.5-397B zero-shot,all,OTHER_PERSON,0.3911,0.3126,0.5221,1109
+Qwen3.5-397B zero-shot,judgment,ALL (micro),0.5834,0.4795,0.7448,
+Qwen3.5-397B zero-shot,judgment,COURT,0.5199,0.4065,0.7209,799
+Qwen3.5-397B zero-shot,judgment,PETITIONER,0.1401,0.0829,0.4531,64
+Qwen3.5-397B zero-shot,judgment,RESPONDENT,0.0216,0.0118,0.125,32
+Qwen3.5-397B zero-shot,judgment,JUDGE,0.0828,0.0583,0.1429,42
+Qwen3.5-397B zero-shot,judgment,DATE,0.8186,0.7028,0.9802,1112
+Qwen3.5-397B zero-shot,judgment,ORG,0.4669,0.3384,0.7527,914
+Qwen3.5-397B zero-shot,judgment,GPE,0.5765,0.4634,0.7628,721
+Qwen3.5-397B zero-shot,judgment,STATUTE,0.8119,0.7449,0.8923,975
+Qwen3.5-397B zero-shot,judgment,PROVISION,0.7433,0.6942,0.8,1220
+Qwen3.5-397B zero-shot,judgment,PRECEDENT,0.5818,0.524,0.6538,650
+Qwen3.5-397B zero-shot,judgment,CASE_NUMBER,0.7649,0.6913,0.8561,667
+Qwen3.5-397B zero-shot,judgment,WITNESS,0.2471,0.2044,0.3123,413
+Qwen3.5-397B zero-shot,judgment,OTHER_PERSON,0.4499,0.3952,0.5221,1109
+Qwen3.5-397B zero-shot,preamble,ALL (micro),0.1261,0.0969,0.1803,
+Qwen3.5-397B zero-shot,preamble,COURT,0.3947,0.3673,0.4265,422
+Qwen3.5-397B zero-shot,preamble,PETITIONER,0.4719,0.5657,0.4048,798
+Qwen3.5-397B zero-shot,preamble,RESPONDENT,0.2781,0.3467,0.2322,1081
+Qwen3.5-397B zero-shot,preamble,JUDGE,0.0768,0.0811,0.073,548
+Qwen3.5-397B zero-shot,preamble,LAWYER,0.0284,0.0337,0.0245,1798
+(e) Adaptive Data only,all,ALL (micro),0.5131,0.4454,0.605,
+(e) Adaptive Data only,all,COURT,0.6791,0.6607,0.6986,1221
+(e) Adaptive Data only,all,PETITIONER,0.4611,0.498,0.4292,862
+(e) Adaptive Data only,all,RESPONDENT,0.3457,0.3838,0.3145,1113
+(e) Adaptive Data only,all,JUDGE,0.41,0.4168,0.4034,590
+(e) Adaptive Data only,all,LAWYER,0.0769,0.0837,0.0712,1798
+(e) Adaptive Data only,all,DATE,0.7625,0.6228,0.9829,1112
+(e) Adaptive Data only,all,ORG,0.5227,0.4106,0.7188,914
+(e) Adaptive Data only,all,GPE,0.3698,0.248,0.7268,721
+(e) Adaptive Data only,all,STATUTE,0.866,0.8017,0.9415,975
+(e) Adaptive Data only,all,PROVISION,0.8249,0.759,0.9033,1220
+(e) Adaptive Data only,all,PRECEDENT,0.6137,0.5356,0.7185,650
+(e) Adaptive Data only,all,CASE_NUMBER,0.3726,0.2372,0.8681,667
+(e) Adaptive Data only,all,WITNESS,0.5762,0.5365,0.6223,413
+(e) Adaptive Data only,all,OTHER_PERSON,0.4669,0.4411,0.4959,1109
+(e) Adaptive Data only,judgment,ALL (micro),0.7596,0.735,0.786,
+(e) Adaptive Data only,judgment,COURT,0.8086,0.8217,0.796,799
+(e) Adaptive Data only,judgment,PETITIONER,0.4568,0.3776,0.5781,64
+(e) Adaptive Data only,judgment,RESPONDENT,0.3158,0.2381,0.4688,32
+(e) Adaptive Data only,judgment,JUDGE,0.3301,0.2787,0.4048,42
+(e) Adaptive Data only,judgment,DATE,0.9755,0.9681,0.9829,1112
+(e) Adaptive Data only,judgment,ORG,0.6245,0.5521,0.7188,914
+(e) Adaptive Data only,judgment,GPE,0.6936,0.6633,0.7268,721
+(e) Adaptive Data only,judgment,STATUTE,0.924,0.9071,0.9415,975
+(e) Adaptive Data only,judgment,PROVISION,0.8674,0.8342,0.9033,1220
+(e) Adaptive Data only,judgment,PRECEDENT,0.6934,0.67,0.7185,650
+(e) Adaptive Data only,judgment,CASE_NUMBER,0.7767,0.7027,0.8681,667
+(e) Adaptive Data only,judgment,WITNESS,0.5775,0.5388,0.6223,413
+(e) Adaptive Data only,judgment,OTHER_PERSON,0.5564,0.6336,0.4959,1109
+(e) Adaptive Data only,preamble,ALL (micro),0.1831,0.1397,0.2655,
+(e) Adaptive Data only,preamble,COURT,0.4622,0.4197,0.5142,422
+(e) Adaptive Data only,preamble,PETITIONER,0.4615,0.5163,0.4173,798
+(e) Adaptive Data only,preamble,RESPONDENT,0.3472,0.3946,0.3099,1081
+(e) Adaptive Data only,preamble,JUDGE,0.4178,0.4333,0.4033,548
+(e) Adaptive Data only,preamble,LAWYER,0.0774,0.0847,0.0712,1798
+(c) Nyaya-Extract released,all,ALL (micro),0.8868,0.8897,0.8839,
+(c) Nyaya-Extract released,all,COURT,0.9168,0.9271,0.9066,1221
+(c) Nyaya-Extract released,all,PETITIONER,0.8737,0.8933,0.855,862
+(c) Nyaya-Extract released,all,RESPONDENT,0.8514,0.8457,0.8571,1113
+(c) Nyaya-Extract released,all,JUDGE,0.9387,0.9301,0.9475,590
+(c) Nyaya-Extract released,all,LAWYER,0.9639,0.9628,0.965,1798
+(c) Nyaya-Extract released,all,DATE,0.9284,0.9297,0.9272,1112
+(c) Nyaya-Extract released,all,ORG,0.7534,0.7563,0.7505,914
+(c) Nyaya-Extract released,all,GPE,0.7711,0.7737,0.7684,721
+(c) Nyaya-Extract released,all,STATUTE,0.9401,0.9555,0.9251,975
+(c) Nyaya-Extract released,all,PROVISION,0.9317,0.9414,0.9221,1220
+(c) Nyaya-Extract released,all,PRECEDENT,0.7491,0.7384,0.76,650
+(c) Nyaya-Extract released,all,CASE_NUMBER,0.832,0.8147,0.8501,667
+(c) Nyaya-Extract released,all,WITNESS,0.9133,0.9212,0.9056,413
+(c) Nyaya-Extract released,all,OTHER_PERSON,0.9002,0.9098,0.8909,1109
+(c) Nyaya-Extract released,judgment,ALL (micro),0.869,0.8735,0.8646,
+(c) Nyaya-Extract released,judgment,COURT,0.9062,0.9178,0.8949,799
+(c) Nyaya-Extract released,judgment,PETITIONER,0.6957,0.7843,0.625,64
+(c) Nyaya-Extract released,judgment,RESPONDENT,0.6197,0.5641,0.6875,32
+(c) Nyaya-Extract released,judgment,JUDGE,0.9091,0.8696,0.9524,42
+(c) Nyaya-Extract released,judgment,DATE,0.9284,0.9297,0.9272,1112
+(c) Nyaya-Extract released,judgment,ORG,0.7534,0.7563,0.7505,914
+(c) Nyaya-Extract released,judgment,GPE,0.7711,0.7737,0.7684,721
+(c) Nyaya-Extract released,judgment,STATUTE,0.9401,0.9555,0.9251,975
+(c) Nyaya-Extract released,judgment,PROVISION,0.9317,0.9414,0.9221,1220
+(c) Nyaya-Extract released,judgment,PRECEDENT,0.7536,0.7474,0.76,650
+(c) Nyaya-Extract released,judgment,CASE_NUMBER,0.8326,0.8158,0.8501,667
+(c) Nyaya-Extract released,judgment,WITNESS,0.9133,0.9212,0.9056,413
+(c) Nyaya-Extract released,judgment,OTHER_PERSON,0.9019,0.9131,0.8909,1109
+(c) Nyaya-Extract released,preamble,ALL (micro),0.9198,0.9198,0.9199,
+(c) Nyaya-Extract released,preamble,COURT,0.9367,0.9446,0.9289,422
+(c) Nyaya-Extract released,preamble,PETITIONER,0.8868,0.9005,0.8734,798
+(c) Nyaya-Extract released,preamble,RESPONDENT,0.859,0.8558,0.8622,1081
+(c) Nyaya-Extract released,preamble,JUDGE,0.9411,0.9351,0.9471,548
+(c) Nyaya-Extract released,preamble,LAWYER,0.9639,0.9628,0.965,1798
