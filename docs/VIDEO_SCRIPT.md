@@ -28,17 +28,21 @@ Target length 2:50–3:00. You on camera for the open and close; screen recordin
 
 **On screen:** the Adaption app. Show the Blueprint text, then an Adaptive Data job, then the AutoScientist experiment page.
 
-**Say:** "The interesting question is how far you get with no expert labels at all. I used Adaption's Adaptive Data to label about twelve thousand raw Supreme Court and High Court passages under a written Blueprint. AutoScientist trained on those labels alone. That model beats the 397B model on test, 0.51 against 0.41, and on judgment sentences it gets three quarters of the way to the expert-trained model."
+**Say:** "The interesting question is how far you get with no expert labels at all. I used Adaption's Adaptive Data to label about twelve thousand raw Supreme Court and High Court passages under a written Blueprint, and AutoScientist trained on those labels alone. On judgment sentences, that got three quarters of the way to the expert-trained model. But on case headers (parties, bench, lawyers) it scored only 0.18."
 
-**On screen:** Visualize chart 2 (judgment vs preamble).
+**On screen:** the (e) dev breakdown in `DECISIONS.md`: preamble F1 0.254, LAWYER 0.19.
 
-**Say:** "Visualize showed exactly where it fell short: judgment headers. So I wrote a second Blueprint just for headers. That took Adaptive Data's own label quality from 0.20 to 0.75 F1 before training anything." **«Add the (f) result here: "…and the retrained model now scores X on headers."»**
+**Say:** "The dev breakdown showed why. The expert test set labels headers by its own convention: five entity types, and lawyers without honorifics. So I wrote a second Blueprint just for headers. I checked it on a hundred held-out headers, where it scored 0.75 F1 before any training, and then froze it."
+
+**On screen:** Visualize chart 2, before and after: judgment vs preamble F1 for (e) and (f).
+
+**Say:** "After retraining, headers went from 0.18 to 0.87, and judgment sentences didn't move. The model trained only on Adaption's labels now scores 0.80 overall, almost double the 397B model."
 
 ## 2:20–2:45 · Rigour
 
 **On screen:** scroll through `DECISIONS.md`, pausing on a timestamp and on the retraction paragraph.
 
-**Say:** "Every model-selection rule was written down, with a timestamp, before I saw the result it depended on. When a control run showed that an early gain came from an extra training epoch rather than from the data, I retracted it in public. The numbers you've seen are the ones that survived."
+**Say:** "Every model-selection rule was written down, with a timestamp, before I saw the result it depended on. When a control run showed that an early gain came from an extra training epoch rather than from the data, I retracted it in public. When I found that some of my own High Court data was decided later than I'd claimed, I logged the mistake and re-ran the experiment without those rows. The numbers you've seen are the ones that survived."
 
 ## 2:45–3:00 · Close
 

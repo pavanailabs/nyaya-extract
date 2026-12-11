@@ -1,6 +1,6 @@
 # Nyaya-Extract: submission summary
 
-**One line:** a 4B open-weights model that turns Indian court judgments into structured legal entities as strict JSON. It scores 0.887 F1 on an expert-labelled, time-split public test set, against 0.298 for its untuned base and 0.412 for a 100× larger model. Training data from Adaption's Adaptive Data alone beats that 397B model too.
+**One line:** a 4B open-weights model that turns Indian court judgments into structured legal entities as strict JSON. It scores 0.887 F1 on an expert-labelled, time-split public test set, against 0.298 for its untuned base and 0.412 for a 100× larger model. Trained on Adaption's Adaptive Data labels alone, with no expert-labelled training rows, the same 4B model scores 0.797, almost double the 397B model.
 
 | | |
 |---|---|
@@ -11,7 +11,7 @@
 
 ## 1. Measurable improvement over baseline
 
-- **Test set.** InLegalNER (Kalamkar et al., NLLP 2022). It is expert-annotated and **time-split**: its test judgments are later than the training ones. It has 4,501 rows from 2,028 judgments across the Supreme Court, High Courts and district courts.
+- **Test set.** InLegalNER (Kalamkar et al., NLLP 2022). It is expert-annotated and **time-split**: its test judgments are later than the released model's training judgments. It has 4,501 rows from 2,028 judgments across the Supreme Court, High Courts and district courts.
   - We did not build this test set, and anyone can download it.
 - **Metric.** Strict micro-F1 over (type, normalised span) pairs. We also report JSON validity and the rate of invented spans.
 
@@ -28,21 +28,32 @@
 
 ## 2. Quality and originality of the adapted dataset
 
-- **Raw material is original.** It comes from 2012–2016 Supreme Court and High Court judgments in the AWS Open Data corpus (CC-BY-4.0), not from an existing NER dataset.
-- **Labelling.** Adaption's Adaptive Data labelled it under a written Blueprint: type definitions, a convention policy and 16 few-shot examples.
+- **Raw material is original.** It comes from Supreme Court judgments (2005–2016) and High Court judgments (the corpus's 2012–2016 partitions) in the AWS Open Data corpus (CC-BY-4.0), not from an existing NER dataset.
+- **Labelling.** Adaption's Adaptive Data labelled it under two written Blueprints:
+  - **for judgment text:** type definitions, a convention policy and 16 few-shot examples;
+  - **for case headers (preambles):** InLegalNER's five preamble types and conventions, with 8 few-shots.
 - **Quality gates:**
   - every span must appear verbatim in the input;
   - the JSON must match the schema;
   - MinHash near-duplicates of dev and test are removed (0 found);
   - empty rows are capped;
   - optionally, two annotators must agree exactly.
-- **Released:** 15,607 rows and 49,414 entities, in three configs with documented provenance.
+- **Released:** 16,648 rows and 58,409 entities, in four configs with documented provenance.
 - **Ablation (e), with Adaptive Data labels only.** There is no expert-labelled training set and no InLegalNER-trained model in the loop; the only human labels are 16 Blueprint few-shots.
   - It scores **0.513** on test: +0.215 over the base and **+0.101 over the 397B model**.
   - On judgment sentences, it closes about three quarters of the gap to the expert-trained model.
 - **Ablation (f), a preamble Blueprint.** We diagnosed why (e) failed on preambles and fixed it with Adaption, under a pre-registered plan.
   - The preamble Blueprint raised Adaptive Data's own label quality on held-out train preambles from **0.198 to 0.750 F1**, and LAWYER from 0 to 0.906.
-  - The model trained on those labels scores **«f test result pending»**.
+  - **Retrained on (e)'s data plus 1,041 preambles labelled this way** (the primary result, pre-registered):
+    - test preamble F1 went from 0.183 to **0.868**: +0.685, paired CI +0.662 to +0.707;
+    - judgment sentences were unchanged, as the pre-registered guardrail required;
+    - overall test F1 is **0.797**, closing 85% of the gap between the untuned base and the expert-trained model;
+    - **+0.384 over the 397B model**.
+  - Human labels involved are disclosed in full: the 24 Blueprint few-shots, up to 300 train preambles used only to choose the Blueprint version, and 292 preambles from official court records.
+  - **A correction we found ourselves.** 264 High Court rows were decided in 2017 or later, despite coming from 2012–2016 corpus partitions.
+    - A leak check found no test documents in the training data.
+    - A pre-registered retrain without those rows scores TODO-FS.
+    - The released model is unaffected.
 - **Honesty about limits.** Adding Adaption data on top of the 11k expert rows did **not** measurably improve dev F1. Our control run (a′) showed that an earlier apparent gain came from an extra epoch, and we retracted it publicly in `DECISIONS.md` and the model card.
 
 ## 3. Real-world applicability and impact
@@ -54,12 +65,12 @@
 ## 4. Use of Adaptive Data, AutoScientist and Visualize
 
 - **Adaptive Data.** Labelled 12,771 raw passages and preambles (pilots included) under two Blueprints, one for judgment text and one for preambles, at about 130 credits in total. Every call is logged in `runs/adaption_log.public.jsonl`.
-- **AutoScientist.** Hyperparameter search plus fixed-hyperparameter control runs, LoRA training for all 7 ablation runs, and adapter export.
-- **Visualize.** Charts of test F1 by entity type for four models, judgment vs preamble performance, and the composition of the dataset. They are in the model card.
+- **AutoScientist.** Hyperparameter search plus fixed-hyperparameter control runs, LoRA training for all 8 ablation runs, and adapter export.
+- **Visualize.** Charts of test F1 by entity type for four models, judgment vs preamble performance before and after the preamble Blueprint, and the composition of the dataset. They are in the model card.
 
 ## 5. Open release quality
 
-- **Hugging Face and Kaggle:** merged weights plus the LoRA adapter, and the dataset with its card.
+- **Hugging Face and Kaggle:** merged weights plus the LoRA adapter, and the dataset with its card. The Hugging Face repo also holds the adapters of the Adaptive-Data-only ablations.
 - **Reproducibility:** a Kaggle notebook reproduces the headline numbers from the hosted weights.
 - **Model card:** usage code, per-type results, the ablation table with a retraction, limitations, and attribution.
 - **Licences:** Apache-2.0 for the model, CC-BY-4.0 for the data, MIT for the code.

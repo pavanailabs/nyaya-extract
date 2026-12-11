@@ -1,7 +1,7 @@
 """Assemble the release folders for Hugging Face and Kaggle (nothing is uploaded here).
 
-  release/out/hf_model/     merged weights + tokenizer + README (model card) + adapter/ + DECISIONS.md + results/
-  release/out/hf_dataset/   README (dataset card) + data/{adaptive_only,sc_consensus,hc_consensus}.jsonl + reports/
+  release/out/hf_model/     merged weights + tokenizer + README (model card) + adapter/ + ablations/ + DECISIONS.md + results/
+  release/out/hf_dataset/   README (dataset card) + data/{adaptive_only,sc_consensus,hc_consensus,adaptive_preambles}.jsonl + reports/
   release/out/kaggle_model/ model-metadata.json + instance/ (same files as hf_model, framework=transformers)
   release/out/kaggle_dataset/ dataset-metadata.json + same files as hf_dataset
 
@@ -16,6 +16,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 
 HF_MODEL_REPO = "pbasheerabad/nyaya-extract-qwen3.5-4b"
@@ -29,7 +30,10 @@ DATA = {
     "adaptive_only": ("data/sft/e/final_gold.jsonl", "adaptive_data"),
     "sc_consensus": ("data/sft/b_final_gold.jsonl", None),
     "hc_consensus": ("data/sft/hc_final_gold.jsonl", None),
+    "adaptive_preambles": ("data/sft/f/hc_pre_gated.jsonl", "adaptive_data_preamble_v1"),
 }
+_DECIDED = re.compile(r"_(\d{4})-\d\d-\d\d")  # High Court CNR ids end in the decision date
+ABLATION_ADAPTERS = {"f_adapter": "models/run_f/adapter", "f_strict_adapter": "models/run_fs/adapter"}
 REPORTS = ["data/sft/b_consensus.report.json", "data/sft/hc_consensus.report.json",
            "data/sft/e/sc_a1_verified.report.json", "data/sft/e/hc_a1_verified.report.json"]
 REPRODUCE = {  # Kaggle reproduce notebook inputs (InLegalNER-derived files are MIT, see notice)
@@ -50,7 +54,10 @@ RESULTS = {  # released alongside the model so every table number can be re-chec
     "test_b1_qwen35_4b_base.json": "runs/b1_qwen35_4b_base/test_metrics.json",
     "test_b1_qwen35_4b_defs.json": "runs/b1_qwen35_4b_defs/test_metrics.json",
     "test_b2_qwen35_397b_defs.json": "runs/b2_qwen35_397b_defs/test_metrics.json",
-    **{f"dev_run_{r}.json": f"runs/run_{r}/dev_metrics.json" for r in ("a", "a2", "b", "c", "d", "e")},
+    **{f"dev_run_{r}.json": f"runs/run_{r}/dev_metrics.json" for r in ("a", "a2", "b", "c", "d", "e", "f", "fs")},
+    **{f"test_run_{r}.json": f"runs/run_{r}/test_metrics.json" for r in ("e", "f", "fs")},
+    "compare_f_test.json": "runs/compare_f_test.json",
+    "compare_fs_test.json": "runs/compare_fs_test.json",
     "test_predictions_nyaya_extract.jsonl": "runs/run_c/test.jsonl",
 }
 
@@ -83,6 +90,16 @@ def build_model(model_dir: str, out: str, allow: bool) -> None:
     cfg = json.load(open(os.path.join(ad, "adapter_config.json")))
     cfg["base_model_name_or_path"] = PUBLIC_BASE  # AutoScientist writes its internal mirror name
     json.dump(cfg, open(os.path.join(ad, "adapter_config.json"), "w"), indent=2)
+    for name, src in ABLATION_ADAPTERS.items():  # LoRA adapters of the Adaptive-Data-only ablations (not the release)
+        if not os.path.exists(os.path.join(src, "adapter_model.safetensors")):
+            print(f"  (skipping missing ablation adapter {src})")
+            continue
+        dst = os.path.join(m, "ablations", name)
+        for f in ("adapter_config.json", "adapter_model.safetensors", "trainer_state.json"):
+            _copy(os.path.join(src, f), os.path.join(dst, f))
+        cfg = json.load(open(os.path.join(dst, "adapter_config.json")))
+        cfg["base_model_name_or_path"] = PUBLIC_BASE
+        json.dump(cfg, open(os.path.join(dst, "adapter_config.json"), "w"), indent=2)
     _copy(card, os.path.join(m, "README.md"))
     _copy("runs/DECISIONS.md", os.path.join(m, "DECISIONS.md"))
     for png in sorted(glob.glob("release/visualize/*.png")):  # Adaption Visualize charts, linked from the card
@@ -110,7 +127,7 @@ def build_model(model_dir: str, out: str, allow: bool) -> None:
         for f in files:
             src = os.path.join(root, f)
             rel = os.path.relpath(src, m)
-            if rel != "README.md":
+            if rel != "README.md" and not rel.startswith("ablations"):  # ablation adapters are on HF only
                 _copy(src, os.path.join(k, "instance", rel))
     print(f"model -> {m} and {k}")
 
@@ -127,6 +144,8 @@ def build_dataset(out: str, allow: bool) -> None:
             for line in open(src, encoding="utf-8"):
                 r = json.loads(line)
                 r.setdefault("label_source", default_source)
+                m_ = _DECIDED.search(r.get("doc") or r["id"])
+                r["decided_2017_or_later"] = bool(m_ and int(m_.group(1)) >= 2017)
                 r["entities"] = [{"type": e["type"], "text": e["text"]} for e in r["entities"]]
                 fo.write(json.dumps(r, ensure_ascii=False) + "\n")
                 n += 1

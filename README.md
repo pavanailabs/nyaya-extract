@@ -7,6 +7,7 @@
 | Qwen3.5-4B, untuned | 0.298 |
 | Qwen3.5-397B, zero-shot with type definitions | 0.412 |
 | **Nyaya-Extract-4B** | **0.887** (95% CI 0.878–0.894) |
+| Ablation (f): the same 4B model trained on Adaptive Data labels only | 0.797 (95% CI 0.786–0.806) |
 
 - **Model:** [huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b) · Kaggle `pavanbasheerabad/nyaya-extract`
 - **Data:** [huggingface.co/datasets/pbasheerabad/nyaya-extract-silver-legal-ner](https://huggingface.co/datasets/pbasheerabad/nyaya-extract-silver-legal-ner) · Kaggle `pavanbasheerabad/nyaya-extract-silver-legal-ner`
@@ -21,9 +22,10 @@ All steps are modules in `src/nyaya_extract/`. Run them with `uv run python -m n
 | Step | Module | What it does |
 |---|---|---|
 | Evaluation data | `prepare_inlegalner` | Converts [InLegalNER](https://huggingface.co/datasets/opennyaiorg/InLegalNER) (MIT) from Label Studio format to `{text, entities}` gold rows. |
-| Raw judgments | `fetch_judgments`, `fetch_hc` | Samples pre-2017 Supreme Court and High Court PDFs from AWS Open Data (CC-BY-4.0), cleans them and cuts them into passages. |
+| Raw judgments | `fetch_judgments`, `fetch_hc` | Samples Supreme Court (2005–2016) and High Court (2012–2016 partitions; some decided later, flagged in the data) PDFs from AWS Open Data (CC-BY-4.0), cleans them and cuts them into passages. |
 | Preamble labels | `preamble_labels` | Labels Supreme Court preambles structurally, keeping only those that match the official court metadata. |
 | Adaptive Data | `adaptive_label` | Builds the Blueprint (type definitions, convention policy, 16 few-shots), uploads the passages and runs `datasets.adapt`. |
+| Preamble Blueprint | `preamble_f` | Extracts High Court preambles, holds the preamble Blueprint (5 types, InLegalNER conventions, 8 few-shots), and runs the pilot gate and the label gates for ablation (f). |
 | Quality gates | `verify`, `consensus`, `decontam`, `balance_empty` | Checks spans are verbatim and the JSON matches the schema, keeps rows where both annotators agree exactly, removes MinHash near-duplicates of dev/test, and caps empty rows. |
 | Training | `build_sft`, `train` | Builds prompt/completion rows and launches an AutoScientist run (search, or fixed hyperparameters via `--hparams`). |
 | Export | `merge_adapter` | Downloads the AutoScientist adapter and merges it into `Qwen/Qwen3.5-4B`. It asserts that the LoRA weights loaded and changed the model; see the note below. |

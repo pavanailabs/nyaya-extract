@@ -1,8 +1,10 @@
-"""Sample pre-2017 High Court judgments (AWS Open Data, CC-BY-4.0, Dattam Labs) and cut them into passages.
+"""Sample High Court judgments from the 2012-2016 partitions (AWS Open Data, CC-BY-4.0, Dattam Labs) and cut them into passages.
 
 Why: 81% of InLegalNER test judgment rows are High Court / district court text, and run (c)'s dev errors
-are concentrated there; dataset (b) was Supreme Court only. Years 2012-2016 keep the time split
-(InLegalNER test is 2017+).
+are concentrated there; dataset (b) was Supreme Court only. The 2012-2016 partitions were meant to keep the
+time split (InLegalNER test is 2017+), but the partition year is not the decision year: some judgments in
+them were decided in 2017 or later (the date at the end of the CNR id). build_release flags those rows as
+`decided_2017_or_later`; see DECISIONS.md, 2026-12-11 16:05.
 
 Passages are ranked so the pool is rich in the entity types the labellers agreed on least
 (ORG, GPE, COURT, CASE_NUMBER), without loosening the exact-agreement filter applied later.
