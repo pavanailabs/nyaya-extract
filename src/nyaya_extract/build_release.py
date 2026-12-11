@@ -131,7 +131,7 @@ def build_model(model_dir: str, out: str, allow: bool) -> None:
     os.makedirs(os.path.join(k, "instance"))
     json.dump({"ownerSlug": KAGGLE_OWNER, "title": "Nyaya-Extract", "slug": KAGGLE_MODEL_SLUG,
                "subtitle": "Indian court judgments → legal entities as JSON (Qwen3.5-4B fine-tune)",
-               "isPrivate": True, "description": body, "publishTime": "", "provenanceSources": ""},
+               "isPrivate": False, "description": body, "publishTime": "", "provenanceSources": ""},
               open(os.path.join(k, "model-metadata.json"), "w"), indent=2)
     json.dump({"ownerSlug": KAGGLE_OWNER, "modelSlug": KAGGLE_MODEL_SLUG, "instanceSlug": "4b",
                "framework": "transformers", "overview": "Merged bf16 weights of Nyaya-Extract-4B (LoRA on Qwen3.5-4B).",

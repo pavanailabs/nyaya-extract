@@ -55,7 +55,7 @@ The configs overlap: `sc_consensus` and `hc_consensus` are filtered subsets of `
    - a convention policy, for example: spans are copied verbatim; generic "the court" and "(supra)" are not labelled; DATE means calendar dates only; lawyers are labelled only in preambles;
    - 16 few-shot examples from InLegalNER **train**.
 
-   Prompt rephrasing, deduplication and reasoning traces were turned off, and output length was set to minimal.
+   Prompt rephrasing, deduplication and reasoning traces were turned off, and output length was set to minimal. Before the full run, this Blueprint was piloted on 100 InLegalNER dev rows and 100 train rows, and revised once between the two pilots. Pilot rows are not in this dataset.
 
    **Preambles (`adaptive_preambles`) use a second Blueprint.** InLegalNER labels only five types in preambles: COURT, PETITIONER, RESPONDENT, JUDGE and LAWYER. The judgment Blueprint did not follow that convention: it scored F1 0.198 on 15 InLegalNER-train preambles, and 0 on LAWYER. The preamble Blueprint:
    - labels only those five types;

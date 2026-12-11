@@ -125,7 +125,7 @@ nb = {"cells": [nb_cell(k, s) for k, s in cells], "metadata": {"kernelspec": {"n
       "language_info": {"name": "python"}}, "nbformat": 4, "nbformat_minor": 5}
 json.dump(nb, open(os.path.join(HERE, "reproduce.ipynb"), "w"), indent=1)
 json.dump({"id": f"{OWNER}/nyaya-extract-reproduce-the-headline-result", "title": "Nyaya-Extract: reproduce the headline result",
-           "code_file": "reproduce.ipynb", "language": "python", "kernel_type": "notebook", "is_private": True,
+           "code_file": "reproduce.ipynb", "language": "python", "kernel_type": "notebook", "is_private": False,
            "enable_gpu": True, "enable_internet": True, "dataset_sources": [DATASET],
            "model_sources": [f"{MODEL}/1"], "competition_sources": [], "kernel_sources": []},
           open(os.path.join(HERE, "kernel-metadata.json"), "w"), indent=1)
