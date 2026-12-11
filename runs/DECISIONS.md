@@ -154,3 +154,13 @@ The diagnosis below uses **dev and train only**.
 - **Training set** `data/sft/f_adaptive_pre.jsonl`: 12,306 rows = (e)'s 11,265 + 1,041, as pre-registered.
   - Empty rows are 16.4%, under the 20% cap; no new empty rows were added.
 - **AutoScientist experiment** `c7ce92f7-ea45-4168-97e9-2b1bdbd46f2c`: fixed hyperparameters, 1 iteration.
+
+## 2026-12-11 14:30: (f) dev result, logged before test is scored
+- AutoScientist `c7ce92f7`: succeeded, platform win rate 0.639. Merge verified (max |Δ| 3.7e-4).
+- **Dev micro-F1: 0.822** (CI 0.803–0.841). (e) was 0.517.
+  - f − e = +0.305, paired CI [+0.255, +0.351], 748 docs.
+- **Dev preamble slice:** e 0.254 → **f 0.892**. Δ +0.638, paired CI [+0.576, +0.691].
+  - By type: LAWYER 0.950, JUDGE 0.945, PETITIONER 0.896, COURT 0.889, RESPONDENT 0.760.
+- **Dev judgment slice (guardrail):** e 0.770 → f 0.772. Δ +0.003, CI [−0.005, +0.010]. No regression.
+- Valid JSON 100%, hallucinated spans 0.000.
+- The test run is in progress. Nothing about (f) changes from here on.
