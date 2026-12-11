@@ -182,3 +182,35 @@ Full numbers: `runs/run_f/test_metrics.json`, `runs/compare_f_test.json` (paired
   - We predicted overall F1 of 0.55–0.62. It is 0.797.
   - Dev had already shown 0.892 on preambles, so test agrees with dev. The prediction was set before any (f) data existed and was too conservative. The training preambles are from 2012–2016 High Court judgments; test is post-2017, and MinHash decontamination found 0 near-duplicates.
 - **Human labels involved:** unchanged from the pre-registration. 16 + 8 InLegalNER-train few-shots in the two Blueprints, up to 300 train preambles used only to choose the Blueprint version, and the 292 Supreme Court preambles from official records carried over from (e). No InLegalNER training row is in (f)'s training data.
+
+## 2026-12-11 16:05: Correction and pre-registered sensitivity check: High Court decision dates
+**What we got wrong.**
+- We sampled High Court judgments from the AWS corpus's `year=2012…2016` partitions and described them as "pre-2017 judgments".
+- The partition year is not the decision year. The CNR ids carry the real decision date, and some judgments in those partitions were decided in 2017–2025.
+- Rows decided in 2017 or later:
+  - (f) preambles: **150 of 1,041** (14%).
+  - `adaptive_only` / (e) judgment passages: **114 of 11,265** (1%).
+  - `hc_consensus`: **45 of 2,120** (2%).
+- Supreme Court rows are unaffected: their year comes from the SCR volume, 2005–2016.
+- So the earlier claims that the training data "predates the InLegalNER test period" are wrong for those rows. The 15:45 entry above is also wrong to call the (f) preambles "2012–2016" judgments. The cards will be corrected.
+
+**Leak check, done before this entry.** We checked (f), (e) and `hc_consensus` training rows against InLegalNER dev and test:
+- **Word 8-gram overlap.** Every overlap we inspected is shared legal boilerplate, not a shared document:
+  - the Gujarat High Court "For approval and signature" header template;
+  - quotations of a frequently cited sentencing test;
+  - the statutory text of Section 138 of the Negotiable Instruments Act.
+- **Preamble party pairs.** One pair, "Ram Singh" v. "State of Madhya Pradesh", appears in both. The two are different cases, with a different bench, case number and text.
+- **MinHash decontamination** (Jaccard ≥ 0.5) had already found 0 near-duplicates.
+
+**Sensitivity check (f-strict), fixed now, before training.**
+- **Training data.** (f)'s exact training set minus every row decided in 2017 or later, removing 150 preambles and 114 passages: `data/sft/f_strict_pre2017.jsonl`, 12,042 rows, 16.7% empty.
+- **Training.** The same fixed hyperparameters (`runs/fixed_hparams_c.json`) and 1 AutoScientist iteration. Merge, then score dev, then test, all with the same scripts.
+- **Reported whatever the outcome:**
+  - test preamble F1(f-strict) − F1(e) and F1(f-strict) − F1(f);
+  - overall test F1;
+  - judgment slice F1(f-strict) − F1(e).
+  All use paired document bootstrap, 2,000 resamples, seed 0.
+- **Reading, fixed now.**
+  - If f-strict's preamble CI against (e) is entirely above 0, the (f) conclusion does not depend on post-2017 rows.
+  - The cards will quote **f-strict** as the headline Adaptive-Data-only number if it differs from (f) by more than its CI. Otherwise they quote (f) and give f-strict alongside.
+- **Not a release candidate.** (c) stays the release.
