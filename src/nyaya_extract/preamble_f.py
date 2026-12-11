@@ -117,16 +117,87 @@ def cmd_pilot_score(a) -> None:
         print(f"  {t:11s} P {v['precision']:.3f}  R {v['recall']:.3f}  F1 {v['f1']:.3f}  n {v['support']}")
 
 
+def preamble_of(pdf_path: str) -> str | None:
+    """Text before the first JUDGMENT/ORDER heading, page furniture removed, line breaks kept (as in InLegalNER)."""
+    import collections
+
+    import pymupdf
+
+    from .fetch_hc import _HEAD_END, english
+
+    try:
+        raw = "\n".join(p.get_text() for p in pymupdf.open(pdf_path))
+    except Exception:  # noqa: BLE001 - unreadable PDFs are skipped
+        return None
+    lines = raw.splitlines()
+    c = collections.Counter(l.strip() for l in lines if 0 < len(l.strip()) < 120)
+    t = "\n".join(l for l in lines if c[l.strip()] < 3)
+    m = _HEAD_END.search(t[:6000])
+    if not m:
+        return None
+    pre = t[: m.start()].strip()
+    return pre if english(pre) and 200 <= len(pre) <= 3000 else None
+
+
+def cmd_extract(a) -> None:
+    from concurrent.futures import ProcessPoolExecutor
+
+    pdfs = sorted(Path(a.pdf_dir).glob("*.pdf"))
+    n = 0
+    with open(a.out, "w", encoding="utf-8") as f, ProcessPoolExecutor(8) as ex:
+        for p, pre in zip(pdfs, ex.map(preamble_of, map(str, pdfs), chunksize=16)):
+            if pre:
+                doc = p.stem
+                f.write(json.dumps({"id": f"HCPRE_{doc}", "doc": doc, "source": "preamble", "court_level": "high_court",
+                                    "text": pre}, ensure_ascii=False) + "\n")
+                n += 1
+    print(f"{len(pdfs)} PDFs -> {n} preambles (200-3,000 chars, English) -> {a.out}")
+
+
+def cmd_gate(a) -> None:
+    """Apply the pre-registered gates to labelled High Court preambles: rows + a report for the dataset card."""
+    import collections
+
+    rows = {r["id"]: r for p in a.chunks for r in (json.loads(l) for l in open(p, encoding="utf-8"))}
+    out, reasons, types = [], collections.Counter(), collections.Counter()
+    for p in a.preds:
+        for r in (json.loads(l) for l in open(p, encoding="utf-8")):
+            row = rows.get(r["id"])
+            if row is None:
+                reasons["unmatched_id"] += 1
+                continue
+            ents = gate(row, r["raw"])
+            if ents is None:
+                reasons["gated_out"] += 1
+                continue
+            types.update(e["type"] for e in ents)
+            out.append({**row, "entities": ents, "label_source": "adaptive_data_preamble_v1"})
+    os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    with open(a.out, "w", encoding="utf-8") as f:
+        for r in out:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    rep = {"labelled": sum(reasons.values()) + len(out), "kept": len(out), **reasons, "entities_by_type": dict(types)}
+    Path(a.out).with_suffix(".report.json").write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="cmd", required=True)
+    e = sp.add_parser("extract")
+    e.add_argument("--pdf-dir", default="data/raw_hc/pdf")
+    e.add_argument("--out", default="data/raw_hc/preambles.jsonl")
+    g = sp.add_parser("gate")
+    g.add_argument("--chunks", nargs="+", required=True)
+    g.add_argument("--preds", nargs="+", required=True)
+    g.add_argument("--out", default="data/sft/f/hc_pre_gated.jsonl")
     m = sp.add_parser("pilot-make")
     m.add_argument("--version", required=True)
     m.add_argument("--seed", type=int, required=True)
     s = sp.add_parser("pilot-score")
     s.add_argument("--version", required=True)
     a = ap.parse_args()
-    {"pilot-make": cmd_pilot_make, "pilot-score": cmd_pilot_score}[a.cmd](a)
+    {"extract": cmd_extract, "gate": cmd_gate, "pilot-make": cmd_pilot_make, "pilot-score": cmd_pilot_score}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -143,3 +143,14 @@ The diagnosis below uses **dev and train only**.
 - By type: LAWYER 0.906, JUDGE 0.907, COURT 0.704, PETITIONER 0.693, RESPONDENT 0.630.
 - For comparison, the judgment Blueprint scored 0.198 on train preambles.
 - v1 is frozen. No revisions were needed. Next: extract High Court preambles and run the full labelling job.
+
+## 2026-12-11 13:40: (f) data built and training launched
+- **Raw High Court preambles:** 1,347 from 4,790 PDFs. 3,170 PDFs were already downloaded; the seed-29 top-up added 1,620 before it stopped on a network timeout.
+  - That is above the 1,200 floor, below the 1,500 target. Decontamination dropped 0.
+- **Labelling:** Adaptive Data with Blueprint preamble-v1, about 14 credits.
+  - Datasets: `891d3dad-1931-4e44-88f0-943048a90839` (885 rows, 879 returned) and `047cd272-6024-441d-acec-b6a578a50681` (462 rows).
+- **Gates:** 1,337 labelled, **1,041 kept** (78%).
+  - Entities: LAWYER 2,761, RESPONDENT 2,196, PETITIONER 1,711, JUDGE 1,349, COURT 978.
+- **Training set** `data/sft/f_adaptive_pre.jsonl`: 12,306 rows = (e)'s 11,265 + 1,041, as pre-registered.
+  - Empty rows are 16.4%, under the 20% cap; no new empty rows were added.
+- **AutoScientist experiment** `c7ce92f7-ea45-4168-97e9-2b1bdbd46f2c`: fixed hyperparameters, 1 iteration.
