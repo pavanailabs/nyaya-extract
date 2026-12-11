@@ -100,7 +100,7 @@ def build_model(model_dir: str, out: str, allow: bool) -> None:
     json.dump({"ownerSlug": KAGGLE_OWNER, "modelSlug": KAGGLE_MODEL_SLUG, "instanceSlug": "4b",
                "framework": "transformers", "overview": "Merged bf16 weights of Nyaya-Extract-4B (LoRA on Qwen3.5-4B).",
                "usage": body, "licenseName": "Apache 2.0", "fineTunable": True, "trainingData": [],
-               "modelInstanceType": "BaseModel", "baseModelInstanceId": 0,
+               "modelInstanceType": "ExternalVariant", "baseModelInstanceId": 0,
                "externalBaseModelUrl": f"https://huggingface.co/{PUBLIC_BASE}"},
               open(os.path.join(k, "instance", "model-instance-metadata.json"), "w"), indent=2)
     for root, _, files in os.walk(m):
