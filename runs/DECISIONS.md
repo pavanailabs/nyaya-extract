@@ -192,7 +192,7 @@ Full numbers: `runs/run_f/test_metrics.json`, `runs/compare_f_test.json` (paired
   - `adaptive_only` / (e) judgment passages: **114 of 11,265** (1%).
   - `hc_consensus`: **45 of 2,120** (2%).
 - Supreme Court rows are unaffected: their year comes from the SCR volume, 2005–2016.
-- So the earlier claims that the training data "predates the InLegalNER test period" are wrong for those rows. The 15:45 entry above is also wrong to call the (f) preambles "2012–2016" judgments. The cards will be corrected.
+- So the earlier claims that the training data "predates the InLegalNER test period" are wrong for those rows. The 15:34 entry above is also wrong to call the (f) preambles "2012–2016" judgments. The cards will be corrected.
 
 **Leak check, done before this entry.** We checked (f), (e) and `hc_consensus` training rows against InLegalNER dev and test:
 - **Word 8-gram overlap.** Every overlap we inspected is shared legal boilerplate, not a shared document:
