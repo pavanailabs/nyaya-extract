@@ -46,3 +46,93 @@ Release (d) only if d − c on full dev has a 95% CI entirely above 0; otherwise
   - judgment 0.760 (B1 0.389, B2 0.583, c 0.869);
   - preamble 0.183 (B1 0.165, B2 0.126, c 0.920).
 - **Interpretation:** the claim holds. Adaptive Data alone lifts the 4B model well above both baselines. The weakness is preambles, which had almost no preamble training labels.
+
+## 2026-12-11 13:04: pre-registered ablation (f), a Blueprint for preambles, written before any (f) Adaption call
+
+
+### Why: what went wrong with (e) on preambles
+
+The diagnosis below uses **dev and train only**.
+
+**Disclosure:** (e)'s test preamble F1, 0.183, was already published on 2026-12-11 at 00:05, and its pattern by type was seen while drafting. The design rests on the dev numbers below, which show the same pattern. Test was scored for (e) and is not used to tune anything in (f).
+
+| Evidence (dev / train) | Number |
+|---|---|
+| (e) **dev** preamble micro-F1 (125 rows) | 0.254: precision 0.20, recall 0.34 |
+| (e) dev preamble F1 by type | LAWYER 0.191 (589 of the 1,385 dev preamble mentions), RESPONDENT 0.346, COURT 0.506, PETITIONER 0.543, JUDGE 0.634 |
+| InLegalNER **train** preambles (1,500): types labelled | **only** RESPONDENT, LAWYER, PETITIONER, JUDGE, COURT |
+| Adaptive Data pilot on 15 **train** preambles (current Blueprint) | F1 0.198. It labels DATE, GPE, CASE_NUMBER, PROVISION and parents' names, which preambles never annotate. LAWYER recall 0. |
+| Preamble training labels in (e) | 292 SCR headers: parties and judges only, with no LAWYER, no COURT and no High Court rows |
+
+**Diagnosis.** Two causes, both fixable without expert training labels:
+- **Convention mismatch.** One Blueprint covered judgment sentences and preambles, which hurt precision: it labelled every type in preambles, where only five apply.
+- **Coverage gap.** (e) had no High Court preambles and no LAWYER labels at all, which hurt recall.
+
+### (f): definition
+
+1. **Raw text, original and openly licensed: High Court only.**
+   - Source: the High Court PDFs (2012–2016) from the AWS Open Data corpus (CC-BY-4.0).
+   - The preamble is the text before the first JUDGMENT/ORDER heading (the `_HEAD_END` rule in `fetch_hc.py`). Running page headers are removed, but line breaks are kept, as in InLegalNER preambles.
+   - English only. 200–3,000 characters, at most 1 preamble per judgment. Some test preambles are longer than 3,000 characters; this limit is accepted.
+   - **Size check, made before this draft and without any labels:** on 600 of the 3,170 PDFs already downloaded, 152 give a usable preamble. That projects to about 800. The rest are garbled font encodings or one-page order sheets.
+   - Target: **1,500.** If the existing PDFs give fewer than 1,200, sample more High Court PDFs from the same corpus and years with a new seed (`fetch_hc --seed 29`), capped at 2 hours of downloading. The count actually reached is recorded.
+   - **No Supreme Court PDFs.** Their preambles overlap the 292 SCR rows already in (e), which would put the same text into training twice with conflicting labels.
+   - Decontaminate against InLegalNER dev and test with `decontam.py`, as for (e).
+2. **Blueprint `preamble-v1`.** Separate from the judgment Blueprint; it is used only on preamble rows.
+   - The **5 preamble types** only: COURT, PETITIONER, RESPONDENT, JUDGE, LAWYER. It explicitly says not to label dates, case numbers, places, statutes or provisions, or parents' and guardians' names ("S/o …").
+   - LAWYER: every counsel name in the "For the Petitioner / Respondent", "Advocate" and "Counsel" blocks, one entity per name, **without** honorifics (Mr., Ms., Sh., Smt., Adv.).
+   - COURT: the full court name as written, e.g. "High Court Of Kerala At Ernakulam".
+   - PETITIONER / RESPONDENT: each named party, without "& Ors." / "and another", and without address or parentage.
+   - JUDGE: bench names, without "Hon'ble", "Justice" or "J.".
+   - Few-shots: **8 InLegalNER-train preambles**, seeded random choice, each under 1,500 characters.
+3. **Deterministic gates** (code only, no model):
+   - `verify.check`: every span appears verbatim in the input, and the JSON is valid.
+   - Drop any entity whose type is not one of the 5.
+   - Drop a row with no PETITIONER or no RESPONDENT, which almost always means a garbled header.
+
+   These gates are fixed now and applied the same way in the pilot and the full run.
+4. **Pilot gate.** This step is the only one allowed to iterate.
+   - Run Adaptive Data with `preamble-v1` on **100 InLegalNER-train preambles**: seed 13, disjoint from the 8 few-shots, never dev or test.
+   - Pilot F1 is computed on **all 100 rows**. A row the gates drop counts as an empty prediction, so its gold entities are all misses. The keep rate is reported alongside.
+   - **Go** if that micro-F1 is at least **0.60**.
+   - Otherwise, at most **2 Blueprint revisions** (v2, v3), each re-piloted on a fresh, disjoint 100-row train sample, and logged here with its score.
+   - If v3 is still below 0.60: **stop.** Report the pilot numbers, train nothing, and do not touch dev or test.
+5. **Training data and run.**
+   - (f) = (e)'s exact training set + the new gated High Court preamble rows. The 20% cap on empty rows is unchanged.
+   - **Decision: the 292 partial-label SCR preambles stay in (f)**, so (f) − (e) is a clean add-only comparison.
+     - **Known risk:** these rows teach that preambles have no LAWYER or COURT, which may hold LAWYER recall down.
+     - If (f) misses its target on LAWYER, this is the first explanation to test, in a separate, separately pre-registered run.
+   - Fixed hyperparameters `runs/fixed_hparams_c.json`, AutoScientist, 1 iteration. Same base, prompt and inference settings as (e).
+   - **No InLegalNER-trained model touches any (f) label.**
+
+### Human labels involved, fully disclosed
+
+- **In the Blueprint prompt:** 16 InLegalNER-train few-shots for judgments (as in (e)) and 8 for preambles.
+- **To choose the Blueprint version (pilot only, never trained on):** up to 300 InLegalNER-train preambles.
+- **Conventions taken from InLegalNER's guidelines and train labels:** the 5-type rule for preambles, and no honorifics in LAWYER spans (0.03% of train LAWYER spans start with one).
+- **None** of these rows is added to the (f) training data.
+
+### Analysis plan: fixed now, reported whatever the outcome
+
+- **Primary.** Test preamble slice (441 rows): F1(f) − F1(e), paired document-level bootstrap, 2,000 resamples, seed 0. **Success:** the 95% CI lies entirely above 0.
+- **Secondary.**
+  - Overall test micro-F1 of (f) against B1, B2 (397B) and (e), with paired CIs.
+  - Preamble LAWYER F1.
+- **Guardrail.** Test judgment slice F1(f) − F1(e). If the CI lies entirely below 0, report it as a regression next to the headline.
+- **Order.** Score dev first and log it here. Then score test once.
+  - (f) is an **ablation, not a release candidate.** The released model stays (c), so no selection depends on test.
+- **Our prediction, written before any (f) data exists.**
+  - Test preamble F1 between 0.45 and 0.70.
+  - Overall test F1 between 0.55 and 0.62.
+  - We'd be surprised by anything above 0.75 on preambles.
+
+### Budget and kill criteria
+
+- **Credits.** Run `--estimate` first. If the full labelling job is estimated above **150 credits**, halve the preamble count. Pilots cost about 2 to 5 credits each.
+- **Time** (IST).
+  - Pilot verdict by Dec 11, 20:00.
+  - Labelling done by Dec 12, 12:00.
+  - AutoScientist run done by Dec 12, 22:00.
+  - Test scored by Dec 13, 12:00.
+  - If any step misses its time by more than 12 hours, **drop (f)**. The cards report whatever stage was reached; the MVP release is unaffected.
+- **Not allowed.** Changing the gates, the success criterion, the training mix or the 292-row decision after the pilot gate passes, or looking at dev or test predictions for (f) before training finishes.
