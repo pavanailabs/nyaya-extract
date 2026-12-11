@@ -51,7 +51,13 @@ print("torch", torch.__version__, "| GPUs:", [torch.cuda.get_device_name(i) for 
 read = lambda p: [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
 gold = read(f"{DATA}/test_subset500.jsonl")
 print(len(gold), "test rows in the subset")"""),
-    ("code", """def run(model_id, rows, out_path):
+    ("code", """def generate(model, tok, prompts):
+    enc = tok(prompts, return_tensors="pt", padding=True).to(model.device)
+    with torch.no_grad():
+        g = model.generate(**enc, max_new_tokens=MAX_NEW, do_sample=False)
+    return tok.batch_decode(g[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)
+
+def run(model_id, rows, out_path):
     tok = AutoTokenizer.from_pretrained(model_id, padding_side="left")
     dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
     model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype, device_map="auto").eval()
@@ -62,10 +68,12 @@ print(len(gold), "test rows in the subset")"""),
             chunk = rows[i:i + BATCH]
             prompts = [tok.apply_chat_template([{"role": "user", "content": SYSTEM_PROMPT + "\\n\\nText:\\n" + r["text"]}],
                                                add_generation_prompt=True, tokenize=False, enable_thinking=False) for r in chunk]
-            enc = tok(prompts, return_tensors="pt", padding=True).to(model.device)
-            with torch.no_grad():
-                g = model.generate(**enc, max_new_tokens=MAX_NEW, do_sample=False)
-            for r, t in zip(chunk, tok.batch_decode(g[:, enc["input_ids"].shape[1]:], skip_special_tokens=True)):
+            try:
+                texts = generate(model, tok, prompts)
+            except torch.OutOfMemoryError:  # long preambles + a rambling untuned model: retry one row at a time
+                torch.cuda.empty_cache()
+                texts = [t for p in prompts for t in generate(model, tok, [p])]
+            for r, t in zip(chunk, texts):
                 out.write(json.dumps({"id": r["id"], "raw": t}, ensure_ascii=False) + "\\n")
             if (i // BATCH) % 10 == 0:
                 print(f"{i + len(chunk)}/{len(rows)}  {time.time() - t0:.0f}s", flush=True)
