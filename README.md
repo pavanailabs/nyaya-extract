@@ -7,7 +7,7 @@
 | Qwen3.5-4B, untuned | 0.298 |
 | Qwen3.5-397B, zero-shot with type definitions | 0.412 |
 | **Nyaya-Extract-4B** | **0.887** (95% CI 0.878–0.894) |
-| Ablation (f-strict): the same 4B model trained on Adaptive Data labels only | 0.791 (95% CI 0.779–0.801) |
+| Ablation (f-strict): the same 4B model trained on Adaptive Data labels only (plus 292 headers from official records) | 0.791 (95% CI 0.779–0.801) |
 
 - **Model:** [huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b) · Kaggle `pavanbasheerabad/nyaya-extract`
 - **Data:** [huggingface.co/datasets/pbasheerabad/nyaya-extract-silver-legal-ner](https://huggingface.co/datasets/pbasheerabad/nyaya-extract-silver-legal-ner) · Kaggle `pavanbasheerabad/nyaya-extract-silver-legal-ner`

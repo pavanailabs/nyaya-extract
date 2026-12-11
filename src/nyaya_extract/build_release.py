@@ -36,7 +36,7 @@ _DECIDED = re.compile(r"_(\d{4})-\d\d-\d\d")  # High Court CNR ids end in the de
 ABLATIONS_README = """# Ablation adapters (not the released model)
 
 LoRA adapters on `Qwen/Qwen3.5-4B`, trained with Adaption AutoScientist on **Adaptive Data labels only**. No InLegalNER
-training rows were used; the two labelling Blueprints contain 24 InLegalNER-train few-shots (see the model card). They are published so that the Adaptive-Data-only results in the model card can be checked.
+training rows were used. The training data also holds 292 Supreme Court preambles labelled from official court records, and the two labelling Blueprints contain 24 InLegalNER-train few-shots (see the model card). They are published so that the Adaptive-Data-only results in the model card can be checked.
 
 | Folder | Run | Training data | InLegalNER test micro-F1 |
 |---|---|---|---|

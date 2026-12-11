@@ -35,18 +35,18 @@ These are **silver-labelled** (machine-labelled, not expert-annotated) legal ent
 | `hc_consensus` | 2,120 | 4,688 | High Court passages where Adaptive Data and a second model agree exactly |
 | `adaptive_preambles` | 1,041 | 8,995 | Adaptive Data alone, under a second Blueprint written for preambles: High Court case headers with COURT, PETITIONER, RESPONDENT, JUDGE and LAWYER |
 
-In total: 16,648 rows and 58,409 entities.
+The configs overlap: `sc_consensus` and `hc_consensus` are filtered subsets of `adaptive_only`, with identical labels. The unique data is `adaptive_only` + `adaptive_preambles`: **12,306 rows and 48,438 entities**.
 
 ## How it was built
 
-1. **Source text.** Judgment PDFs come from the AWS Open Data Registry (Dattam Labs, **CC-BY-4.0**). The Supreme Court sample covers 2005–2016, 480 judgments. The High Court sample was drawn from the corpus's 2012–2016 partitions. It gives 808 judgments for passages, across 23 High Courts, and 1,041 preambles from a further sample of 4,790 PDFs.
+1. **Source text.** Judgment PDFs come from the AWS Open Data Registry (Dattam Labs, **CC-BY-4.0**). The Supreme Court sample covers 2005–2016, 480 judgments. The High Court sample was drawn from the corpus's 2012–2016 partitions. The released passages come from 768 judgments across 23 High Courts. The 1,041 preambles come from 4,790 sampled PDFs, which include some of the same judgments.
    - ⚠️ **Partition year is not decision year.** We first described all of this as pre-2017 judgments, and that was wrong for some High Court rows. The decision date in each High Court id shows that **309 rows were decided in 2017 or later**:
      - 150 in `adaptive_preambles`;
      - 114 in `adaptive_only`;
      - 45 in `hc_consensus`.
 
      Every row carries `decided_2017_or_later`, so you can drop them. Supreme Court rows are all 2005–2016.
-   - **Leak check.** We checked these rows against InLegalNER dev and test. MinHash found no near-duplicates. Word 8-gram overlaps are all shared boilerplate, such as court header templates, statutory text and frequently quoted precedent. No test document appears in the data. See `DECISIONS.md`, 2026-12-11 15:36, in the model repository.
+   - **Leak check.** We checked these rows against InLegalNER dev and test. MinHash found no near-duplicates. Every word 8-gram overlap we inspected is shared boilerplate, such as court header templates, statutory text and frequently quoted precedent. No test document appears in the data. See `DECISIONS.md`, 2026-12-11 15:36, in the model repository.
    - Text is extracted with PyMuPDF. Page furniture is removed: margin letters, running heads, repeated headers and page numbers.
    - The text is then split into passages of 120–600 characters.
    - For High Court documents, passages containing cues for weak entity types (banks, departments, villages, case numbers and similar) are favoured, up to 70% per document. These cues are used only to choose passages, never as labels.
@@ -57,7 +57,7 @@ In total: 16,648 rows and 58,409 entities.
 
    Prompt rephrasing, deduplication and reasoning traces were turned off, and output length was set to minimal.
 
-   **Preambles (`adaptive_preambles`) use a second Blueprint.** InLegalNER labels only five types in preambles: COURT, PETITIONER, RESPONDENT, JUDGE and LAWYER. The judgment Blueprint did not follow that convention: it scored F1 0.198 on held-out InLegalNER-train preambles, and 0 on LAWYER. The preamble Blueprint:
+   **Preambles (`adaptive_preambles`) use a second Blueprint.** InLegalNER labels only five types in preambles: COURT, PETITIONER, RESPONDENT, JUDGE and LAWYER. The judgment Blueprint did not follow that convention: it scored F1 0.198 on 15 InLegalNER-train preambles, and 0 on LAWYER. The preamble Blueprint:
    - labels only those five types;
    - does not label dates, case numbers, places, statutes or parentage;
    - strips honorifics ("Mr.", "Shri") and "& Ors." tails;
@@ -71,7 +71,7 @@ In total: 16,648 rows and 58,409 entities.
 4. **Preambles labelled from official records.** Supreme Court preambles were parsed structurally:
    - PETITIONER is the text before "v.", RESPONDENT the text after it, and JUDGE comes from the bench brackets.
    - A preamble was kept only if its parties and a judge fuzzy-match the court's official metadata (292 of 480 kept).
-5. **Consensus (configs `*_consensus` only).** A passage is kept only if Adaptive Data and a second annotator produce exactly the same multiset of entities. The agreement rate was 41% for Supreme Court passages and 50% for High Court passages; see `reports/`. ⚠️ The second annotator was a Qwen3.5-4B model fine-tuned on InLegalNER train, so these configs are **partly distilled from InLegalNER**. Use `adaptive_only` if you need labels with no InLegalNER-trained model involved.
+5. **Consensus (configs `*_consensus` only).** A passage is kept only if Adaptive Data and a second annotator produce exactly the same multiset of entities. The agreement rate was 41% for Supreme Court passages and 50% for High Court passages; see `reports/`. ⚠️ The second annotator was a Qwen3.5-4B model fine-tuned on InLegalNER train: run (a) for Supreme Court, and the released model (c) for High Court, so these configs are **partly distilled from InLegalNER**. Use `adaptive_only` if you need labels with no InLegalNER-trained model involved.
 6. **Decontamination.** Every row was checked against InLegalNER dev and test with MinHash LSH (word 5-grams, Jaccard threshold 0.5). **0 near-duplicates** were found.
 7. **Balancing.** Rows with no entities were downsampled to about 20%, matching InLegalNER train. Rows on which both annotators found nothing are easy to agree on, so without this they were overrepresented.
 
@@ -99,7 +99,7 @@ Entities are listed in order of appearance, with repeats. Offsets are not stored
     - `adaptive_only` + `adaptive_preambles` (ablation (f)) reaches 0.797 on test, and 0.868 on preambles. Without the rows decided in 2017 or later (ablation f-strict), it reaches 0.791 overall and 0.847 on preambles, against 0.412 for the 397B model. We quote the f-strict numbers.
 - **Not for:** evaluation. These are silver labels. Use the expert-annotated InLegalNER dev and test splits to measure models.
 - **Known label biases:**
-  - **Consensus filtering favours easy rows.** ORG, GPE and COURT had the lowest agreement, so they are underrepresented in the consensus configs.
+  - **Consensus filtering favours easy rows.** LAWYER, PETITIONER, RESPONDENT, ORG, OTHER_PERSON and WITNESS had the lowest agreement, so they are underrepresented in the consensus configs (see `reports/`).
   - **`adaptive_preambles` has no empty rows, and no DATE or CASE_NUMBER labels.** This follows the InLegalNER preamble convention, by design.
   - **LAWYER conventions differ.** Adaptive Data sometimes labels LAWYER inside judgment passages, whereas InLegalNER labels lawyers only in preambles.
 

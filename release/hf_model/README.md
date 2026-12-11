@@ -157,7 +157,7 @@ F1 by entity type on test:
 | **Base model** | Qwen/Qwen3.5-4B (Apache-2.0) |
 | **Method** | LoRA, instruction SFT with loss on completions only, via **Adaption AutoScientist**. AutoScientist searched hyperparameters over 2 iterations; platform win-rate 0.609. |
 | **Hyperparameters chosen** | 4 epochs, lr 1e-4, cosine schedule (min ratio 0.1), warmup 0.1, LoRA r = 32, α = 64, dropout 0, all attention and MLP projections |
-| **Training data** | 13,217 rows: InLegalNER train (10,995 rows, MIT) plus 2,222 rows of Supreme Court passages built with Adaption Adaptive Data (see the dataset card) |
+| **Training data** | 13,217 rows: InLegalNER train (10,995 rows, MIT) plus 2,222 Supreme Court rows built with Adaption Adaptive Data: 1,930 consensus passages and 292 preambles labelled from official court records (see the dataset card) |
 | **Experiment** | AutoScientist `aa7e909a-aa0f-4707-a996-7d2de3b83735` |
 
 ## Ablation: what the training data contributes
@@ -176,10 +176,10 @@ All rows are scored on the full InLegalNER dev split (1,074 rows).
 | **(f-strict)** | (f) minus every row decided in 2017 or later (264 rows) | fixed, identical to (c) | 0.814 |
 
 **How to read this honestly:**
-- **(c) vs (a).** (c) beats (a) by +0.013 on dev (paired CI +0.006 to +0.020). The control run (a′) uses InLegalNER alone with (c)'s exact hyperparameters, and it scores the same as (c): Δ = +0.0001, CI −0.005 to +0.005. So that gain came from the 4th epoch, not from the added data.
-- **(d) vs (c).** Adding High Court passages is also a statistical tie with (c): Δ = +0.002, CI −0.010 to +0.007. It is directionally better on district-court text and on organisations, precedents and statutes, but none of these differences is significant.
+- **(c) vs (a).** (c) beats (a) by +0.013 on dev (paired CI +0.006 to +0.020). The control run (a′) uses InLegalNER alone with (c)'s exact hyperparameters, and it scores the same as (c): c − a′ = −0.0001, CI −0.005 to +0.005. So that gain came from the 4th epoch, not from the added data.
+- **(d) vs (c).** Adding High Court passages is also a statistical tie with (c): d − c = +0.002, CI −0.007 to +0.010. It is directionally better on district-court text and on organisations, precedents and statutes, but none of these differences is significant.
 - **Takeaway.** With 11k expert-labelled rows already in training, InLegalNER dev is near the ceiling its own label noise allows. Extra silver data does not move it.
-- **(e) asks the opposite question.** How far does Adaption's Adaptive Data alone take the base model, with no expert-labelled training set at all? This test was pre-registered in `DECISIONS.md` before launch. On test:
+- **(e) asks the opposite question.** How far does Adaption's Adaptive Data alone take the base model, with no expert-labelled training set at all? This test was pre-registered in `DECISIONS.md` before any (e) result existed. On test:
 
 | Test micro-F1 | all (4,501) | judgment sentences (4,060) | preambles (441) |
 |---|---|---|---|
@@ -190,32 +190,34 @@ All rows are scored on the full InLegalNER dev split (1,074 rows).
 | **(f-strict) same, without rows decided in 2017 or later** | **0.791** (0.779–0.801) | **0.762** | **0.847** |
 | (c) released model, expert data | 0.887 | 0.869 | 0.920 |
 
-- **Against both baselines:** with no expert-labelled training rows (only the 16 Blueprint few-shots), (e) beats the untuned base by **+0.215** (paired CI +0.196 to +0.232) and the 100× larger 397B model by **+0.101** (CI +0.089 to +0.113).
+- **Against both baselines:** with no expert-labelled training rows, (e) beats the untuned base by **+0.215** (paired CI +0.196 to +0.232) and the 100× larger 397B model by **+0.101** (CI +0.089 to +0.113).
 - **On judgment sentences:** (e) closes about three quarters of the gap between the untuned model and the expert-trained one.
 - **Where (e) failed was preambles, and why.** (e)'s only preamble labels were 292 Supreme Court preambles labelled from official records, which cover parties and judges only. The dev breakdown showed what this cost: preamble F1 0.254, with LAWYER at 0.19 on 589 of 1,385 preamble mentions.
   - InLegalNER labels only five types in preambles: COURT, PETITIONER, RESPONDENT, JUDGE and LAWYER.
   - Lawyer names carry no honorifics.
-  - Our judgment Blueprint followed neither convention: it scored F1 0.198 when it labelled InLegalNER-train preambles.
+  - Our judgment Blueprint followed neither convention: it scored F1 0.198 when it labelled 15 InLegalNER-train preambles.
 - **(f) fixes it with a second Blueprint, written only for preambles.** We pre-registered it in `DECISIONS.md` before any (f) data existed.
   - **Pilot.** The Blueprint scored F1 0.750 on 100 held-out train preambles, against a gate of 0.60. It was then frozen.
   - **Labelling.** Adaptive Data labelled 1,337 raw High Court preambles for about 14 credits. 1,041 passed the gates.
   - **Training.** AutoScientist retrained on (e)'s data plus those rows, with (c)'s hyperparameters.
-- **Result on test.** The primary, pre-registered comparison is preamble F1 for (f) against (e).
-  - Preambles: 0.183 → **0.868**, Δ **+0.685**, paired CI +0.662 to +0.707. LAWYER rises from 0.077 to **0.956**.
+- **Result on test.** The primary, pre-registered comparison is preamble F1 for (f) against (e). These are (f)'s numbers; f-strict, below, is the one we quote.
+  - Preambles: 0.183 → 0.868, Δ +0.685, paired CI +0.662 to +0.707. LAWYER rises from 0.077 to 0.956.
   - Judgment sentences: unchanged at 0.760 (Δ −0.000, CI −0.004 to +0.004). This was the pre-registered guardrail.
-  - Overall: **0.797**. That beats the untuned base by **+0.498** (CI +0.482 to +0.514) and the 397B model by **+0.384** (CI +0.365 to +0.404). It closes 85% of the gap between the untuned model and the expert-trained one: (0.797 − 0.298) / (0.887 − 0.298).
+  - Overall: 0.797. That beats the untuned base by +0.498 (CI +0.482 to +0.514) and the 397B model by +0.384 (CI +0.365 to +0.404). It closes 85% of the gap between the untuned model and the expert-trained one: (0.797 − 0.298) / (0.887 − 0.298).
   - We had predicted preamble F1 of 0.45–0.70 and overall F1 of 0.55–0.62. Both came out higher.
-- **Human labels in (f), all disclosed.** None of these rows is in (f)'s training data:
-  - 16 + 8 InLegalNER-train few-shots in the two Blueprints;
-  - up to 300 train preambles, used only to choose the preamble Blueprint version;
-  - the 292 Supreme Court preambles taken from official records.
+- **Human labels involved in (e), (f) and f-strict.** No InLegalNER row is in their training data. Labels that were used:
+  - **Prompt few-shots:** 16 + 8 InLegalNER-train few-shots in the two Blueprints.
+  - **Pilots, never trained on:**
+    - 100 InLegalNER **dev** rows and 100 train rows used to pilot the judgment Blueprint, which was revised once between the two pilots. Because dev informed the labelling policy, dev scores for these runs may be slightly optimistic. Test was never used.
+    - Up to 300 train preambles, used to choose the preamble Blueprint version.
+  - **In the training data:** 292 Supreme Court preambles labelled from official court records (metadata, no model).
 - **A correction.** 264 of (f)'s High Court rows were decided in 2017 or later, though they came from the corpus's 2012–2016 partitions.
   - A leak check found no shared documents with dev or test.
   - **(f-strict) retrains without those rows.** It was pre-registered before training, including which number we would quote.
     - Preambles: 0.183 → **0.847**, Δ **+0.664**, CI +0.638 to +0.688. LAWYER is 0.943.
     - Judgment sentences: 0.762 (Δ +0.002 against (e), CI −0.002 to +0.006).
     - Overall: **0.791**. That is +0.493 over the untuned base (CI +0.477 to +0.508) and **+0.379 over the 397B model** (CI +0.360 to +0.398). It closes 84% of the gap between the untuned model and the expert-trained one.
-  - **f-strict is slightly lower than (f):** −0.006 overall (CI −0.012 to −0.0004) and −0.021 on preambles. Both differences are outside their CIs, so under our rule **f-strict is the Adaptive-Data-only number we quote.** It also trained on 150 fewer preambles, so this run cannot tell a date effect from a data-size effect.
+  - **f-strict is slightly lower than (f):** −0.006 overall (CI −0.012 to −0.0004) and −0.021 on preambles. Both CIs lie entirely below 0, so under our rule **f-strict is the Adaptive-Data-only number we quote.** It also trained on 150 fewer preambles, so this run cannot tell a date effect from a data-size effect.
   - The released model (c) is unaffected: its added data is Supreme Court only, 2005–2016.
 - **(c) remains the release.** On test it beats f-strict by 0.096 overall (CI 0.084 to 0.107), and (f) by 0.090. The LoRA adapters for (f) and (f-strict) are in [`ablations/`](./ablations), so the Adaptive-Data-only result can be checked.
 
@@ -246,7 +248,7 @@ All rows are scored on the full InLegalNER dev split (1,074 rows).
   - **Judgment sentences vs preambles, before and after the preamble Blueprint.** With the judgment Blueprint only, (e) gets within 0.11 of the expert-trained model on judgment text but scores near the baselines on preambles. Adding the preamble Blueprint's labels (f-strict) lifts preambles from 0.18 to 0.85 and leaves judgment text unchanged.
 
     ![F1 on judgments vs preambles (Adaption Visualize)](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b/resolve/main/visualize/02_judgment_vs_preamble.png)
-  - **What the Adaption-built dataset contains.** 58,409 entities across the 14 types, in four configs. 83% of them are in `adaptive_only` and `adaptive_preambles`, the two configs labelled by Adaptive Data alone. The preamble config supplies most of the LAWYER, PETITIONER and RESPONDENT labels.
+  - **What the Adaption-built dataset contains.** 48,438 unique entities across the 14 types, in `adaptive_only` and `adaptive_preambles`: Adaptive Data labels, plus the 292 preambles labelled from official records. (The two consensus configs are filtered subsets of `adaptive_only`, so they are not counted again.) The preamble config supplies most of the LAWYER, PETITIONER and RESPONDENT labels.
 
     ![Entities in the Adaption-built dataset (Adaption Visualize)](https://huggingface.co/pbasheerabad/nyaya-extract-qwen3.5-4b/resolve/main/visualize/03_dataset_entities_by_type.png)
 - **Reproducibility.** Every Adaption API call is logged in [`runs/adaption_log.public.jsonl`](https://github.com/pavanailabs/nyaya-extract/blob/main/runs/adaption_log.public.jsonl) (pre-signed upload URLs redacted). Code: [github.com/pavanailabs/nyaya-extract](https://github.com/pavanailabs/nyaya-extract).

@@ -237,3 +237,19 @@ AutoScientist `3eab7d15`: succeeded, platform win rate 0.610. Merge verified (ma
 - **Preamble F1 by type:** LAWYER 0.943, JUDGE 0.892, COURT 0.822, PETITIONER 0.814, RESPONDENT 0.738.
 - **Which number the cards quote.** Under the rule written at 15:36, the f-strict − f difference is outside its CI. So **f-strict is the headline Adaptive-Data-only number**: 0.791 overall and 0.847 on preambles. (f) is reported alongside it.
 - **Released adapters.** Decided now, after both test results: the LoRA adapters of (f) and f-strict are published in the model repository under `ablations/`, so the Adaptive-Data-only results can be checked. This is not a release decision; the released model stays (c).
+
+## 2026-12-11 18:11: Corrections from an independent audit of the release documents
+A separate reviewer checked every number and claim in the cards against the result files and the Adaption API log. Earlier entries are left as written; these corrections apply to them.
+
+1. **Judgment-Blueprint pilots were not disclosed.**
+   - The judgment Blueprint was first piloted on **100 InLegalNER dev rows**: `nyaya-pilot-dev100`, 07:38 UTC on Dec 10, F1 0.427.
+   - Its convention rules were then extended before a second pilot on **100 InLegalNER train rows** (F1 0.402). The added rules cover generic references, COURT naming, "(supra)", DATE and LAWYER.
+   - All later labelling used the revised Blueprint.
+   - Using dev to choose a labelling policy is a selection step. It is allowed by our rules, but the 22:05 entry's statement "Human labels involved: only the 16 InLegalNER-train few-shots" left it out.
+   - **Consequence.** (e), (f) and f-strict **dev** scores may be slightly optimistic. **Test** was never used for any labelling or Blueprint decision.
+2. **The (e) pre-registration heading time was an estimate.** The 22:05 heading is 2 minutes later than the (e) launch in the API log: `autoscientist.create` at 16:32:53 UTC, which is 22:02:53 IST. The entry was written before any (e) result existed, but we can't show it was written before the launch. Git can't settle it either, because the first commit is at 23:34.
+3. **Sign errors in two dev comparisons.** Neither changes a conclusion.
+   - (21:40) d − c is **+0.002, CI [−0.007, +0.010]**, with p(d − c ≤ 0) ≈ 0.29. We had paired the d − c estimate with the c − d CI and p-value.
+   - (22:00) c − a′ is **−0.0001, CI [−0.005, +0.005]**, not +0.0001.
+4. **The 292 Supreme Court preambles from official records are in (e)'s, (f)'s and f-strict's training data.** They are labels taken from metadata, with no model involved. The cards had listed them under "not in training data", which was wrong.
+5. **The dataset configs overlap.** `sc_consensus` and `hc_consensus` are filtered subsets of `adaptive_only`, with identical labels. The unique released data is **12,306 rows and 48,438 entities**, i.e. `adaptive_only` + `adaptive_preambles`. The earlier totals of 16,648 rows and 58,409 entities counted the overlaps twice.

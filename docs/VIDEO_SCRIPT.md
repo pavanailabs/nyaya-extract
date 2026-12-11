@@ -20,7 +20,7 @@ Target length 2:50–3:00. You on camera for the open and close; screen recordin
 
 **On screen:** the headline table, with the three bars appearing one at a time: 0.298 → 0.412 → 0.887.
 
-**Say:** "I didn't grade it on a test set I built. InLegalNER is expert-annotated and time-split: the test judgments come from later years than anything used in training. The untuned base model scores 0.30 F1. A 397-billion-parameter model, a hundred times bigger, scores 0.41. Nyaya-Extract scores 0.89. And you don't have to trust me: this Kaggle notebook reloads the public weights on a free GPU and reproduces the number."
+**Say:** "I didn't grade it on a test set I built. InLegalNER is expert-annotated and time-split: the test judgments come from later years than anything used in training. The untuned base model scores 0.30 F1. A 397-billion-parameter model, a hundred times bigger, scores 0.41. Nyaya-Extract scores 0.89. And you don't have to trust me: this Kaggle notebook reloads the public weights on a free GPU and gets the same score on a 500-row sample."
 
 **On screen:** the Kaggle notebook output, with the lines "GPU 0.903 / MLX 0.901" highlighted.
 
@@ -28,7 +28,7 @@ Target length 2:50–3:00. You on camera for the open and close; screen recordin
 
 **On screen:** the Adaption app. Show the Blueprint text, then an Adaptive Data job, then the AutoScientist experiment page.
 
-**Say:** "The interesting question is how far you get with no expert labels at all. I used Adaption's Adaptive Data to label about twelve thousand raw Supreme Court and High Court passages under a written Blueprint, and AutoScientist trained on those labels alone. On judgment sentences, that got three quarters of the way to the expert-trained model. But on case headers (parties, bench, lawyers) it scored only 0.18."
+**Say:** "The interesting question is how far you get with no expert labels at all. I used Adaption's Adaptive Data to label about eleven thousand raw Supreme Court and High Court passages under a written Blueprint, and AutoScientist trained on those labels alone. On judgment sentences, that got three quarters of the way to the expert-trained model. But on case headers (parties, bench, lawyers) it scored only 0.18."
 
 **On screen:** the (e) dev breakdown in `DECISIONS.md`: preamble F1 0.254, LAWYER 0.19.
 
