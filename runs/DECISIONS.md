@@ -164,3 +164,21 @@ The diagnosis below uses **dev and train only**.
 - **Dev judgment slice (guardrail):** e 0.770 → f 0.772. Δ +0.003, CI [−0.005, +0.010]. No regression.
 - Valid JSON 100%, hallucinated spans 0.000.
 - The test run is in progress. Nothing about (f) changes from here on.
+
+## 2026-12-11 15:45: (f) test result, scored once, against the pre-registered plan
+Full numbers: `runs/run_f/test_metrics.json`, `runs/compare_f_test.json` (paired document-level bootstrap, 2,000 resamples, seed 0).
+
+- **Primary: test preamble slice (441 rows), f − e.** e 0.183 → **f 0.868**. Δ **+0.685**, CI [+0.662, +0.707]. **Criterion met:** the CI lies entirely above 0.
+- **Guardrail: test judgment slice (4,060 rows), f − e.** 0.760 → 0.760. Δ −0.000, CI [−0.004, +0.004]. **No regression.**
+- **Secondary.**
+  - Overall test micro-F1 **0.797** (CI 0.786–0.806), macro 0.773, valid JSON 99.9%, hallucinated spans 0.08%.
+  - f − B1 (untuned 4B): +0.498, CI [+0.482, +0.514].
+  - f − B2 (397B, zero-shot with definitions): +0.384, CI [+0.365, +0.404].
+  - f − e: +0.284, CI [+0.260, +0.308].
+  - Preamble LAWYER F1: e 0.077 → **f 0.956**. Other preamble types: JUDGE 0.899, COURT 0.851, PETITIONER 0.828, RESPONDENT 0.786.
+- **For context, not pre-registered:** f − c (the released model, trained on expert data) is −0.090 overall, CI [−0.101, −0.080]. On preambles it is −0.052, CI [−0.071, −0.032]; on judgments it is −0.110, CI [−0.120, −0.098]. **(c) remains the release.**
+- **Against our written prediction, we were wrong, upwards.**
+  - We predicted test preamble F1 of 0.45–0.70 and said anything above 0.75 would surprise us. It is 0.868.
+  - We predicted overall F1 of 0.55–0.62. It is 0.797.
+  - Dev had already shown 0.892 on preambles, so test agrees with dev. The prediction was set before any (f) data existed and was too conservative. The training preambles are from 2012–2016 High Court judgments; test is post-2017, and MinHash decontamination found 0 near-duplicates.
+- **Human labels involved:** unchanged from the pre-registration. 16 + 8 InLegalNER-train few-shots in the two Blueprints, up to 300 train preambles used only to choose the Blueprint version, and the 292 Supreme Court preambles from official records carried over from (e). No InLegalNER training row is in (f)'s training data.
