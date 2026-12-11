@@ -217,3 +217,23 @@ Full numbers: `runs/run_f/test_metrics.json`, `runs/compare_f_test.json` (paired
 
 ## 2026-12-11 15:50: Timestamp fix
 The two entries above were first headed 15:45 and 16:05; those were estimates. We changed them to the times of the commits that added them: 15:34 (`b5a2be3`) and 15:36 (`df89e8d`). The f-strict AutoScientist run was launched at 15:37 IST (10:07 UTC), after its pre-registration was committed.
+
+## 2026-12-11 17:54: f-strict result, and which number the cards quote
+AutoScientist `3eab7d15`: succeeded, platform win rate 0.610. Merge verified (max |Δ| 3.1e-4). Full numbers are in `runs/run_fs/{dev,test}_metrics.json` and `runs/compare_fs_test.json`.
+
+- **Dev:** micro-F1 0.814. Preambles 0.867, judgments 0.776. (f) scored 0.822.
+- **Test overall:** micro-F1 **0.791** (CI 0.779–0.801), macro 0.769. Valid JSON 99.9%, hallucinated spans 0.07%.
+- **Test preambles, f-strict − e:** 0.183 → **0.847**. Δ **+0.664**, CI [+0.638, +0.688]. The CI lies entirely above 0, so **the (f) conclusion does not depend on rows decided in 2017 or later.**
+- **Test judgments, f-strict − e:** 0.760 → 0.762. Δ +0.002, CI [−0.002, +0.006]. No regression.
+- **f-strict − f:**
+  - Overall: −0.006, CI [−0.012, −0.0004].
+  - Preambles: −0.021, CI [−0.037, −0.008].
+  - Both CIs lie below 0.
+  - f-strict trained on 150 fewer preambles (891 instead of 1,041). This run cannot separate an effect of the decision dates from an effect of having less data.
+- **Against the other models:**
+  - f-strict − B1: +0.493, CI [+0.477, +0.508].
+  - f-strict − B2: +0.379, CI [+0.360, +0.398].
+  - f-strict − c: −0.096, CI [−0.107, −0.084].
+- **Preamble F1 by type:** LAWYER 0.943, JUDGE 0.892, COURT 0.822, PETITIONER 0.814, RESPONDENT 0.738.
+- **Which number the cards quote.** Under the rule written at 15:36, the f-strict − f difference is outside its CI. So **f-strict is the headline Adaptive-Data-only number**: 0.791 overall and 0.847 on preambles. (f) is reported alongside it.
+- **Released adapters.** Decided now, after both test results: the LoRA adapters of (f) and f-strict are published in the model repository under `ablations/`, so the Adaptive-Data-only results can be checked. This is not a release decision; the released model stays (c).
