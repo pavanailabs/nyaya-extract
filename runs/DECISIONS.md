@@ -165,7 +165,7 @@ The diagnosis below uses **dev and train only**.
 - Valid JSON 100%, hallucinated spans 0.000.
 - The test run is in progress. Nothing about (f) changes from here on.
 
-## 2026-12-11 15:45: (f) test result, scored once, against the pre-registered plan
+## 2026-12-11 15:34: (f) test result, scored once, against the pre-registered plan
 Full numbers: `runs/run_f/test_metrics.json`, `runs/compare_f_test.json` (paired document-level bootstrap, 2,000 resamples, seed 0).
 
 - **Primary: test preamble slice (441 rows), f − e.** e 0.183 → **f 0.868**. Δ **+0.685**, CI [+0.662, +0.707]. **Criterion met:** the CI lies entirely above 0.
@@ -183,7 +183,7 @@ Full numbers: `runs/run_f/test_metrics.json`, `runs/compare_f_test.json` (paired
   - Dev had already shown 0.892 on preambles, so test agrees with dev. The prediction was set before any (f) data existed and was too conservative. The training preambles are from 2012–2016 High Court judgments; test is post-2017, and MinHash decontamination found 0 near-duplicates.
 - **Human labels involved:** unchanged from the pre-registration. 16 + 8 InLegalNER-train few-shots in the two Blueprints, up to 300 train preambles used only to choose the Blueprint version, and the 292 Supreme Court preambles from official records carried over from (e). No InLegalNER training row is in (f)'s training data.
 
-## 2026-12-11 16:05: Correction and pre-registered sensitivity check: High Court decision dates
+## 2026-12-11 15:36: Correction and pre-registered sensitivity check: High Court decision dates
 **What we got wrong.**
 - We sampled High Court judgments from the AWS corpus's `year=2012…2016` partitions and described them as "pre-2017 judgments".
 - The partition year is not the decision year. The CNR ids carry the real decision date, and some judgments in those partitions were decided in 2017–2025.
@@ -214,3 +214,6 @@ Full numbers: `runs/run_f/test_metrics.json`, `runs/compare_f_test.json` (paired
   - If f-strict's preamble CI against (e) is entirely above 0, the (f) conclusion does not depend on post-2017 rows.
   - The cards will quote **f-strict** as the headline Adaptive-Data-only number if it differs from (f) by more than its CI. Otherwise they quote (f) and give f-strict alongside.
 - **Not a release candidate.** (c) stays the release.
+
+## 2026-12-11 15:50: Timestamp fix
+The two entries above were first headed 15:45 and 16:05; those were estimates. We changed them to the times of the commits that added them: 15:34 (`b5a2be3`) and 15:36 (`df89e8d`). The f-strict AutoScientist run was launched at 15:37 IST (10:07 UTC), after its pre-registration was committed.

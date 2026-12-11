@@ -46,7 +46,7 @@ In total: 16,648 rows and 58,409 entities.
      - 45 in `hc_consensus`.
 
      Every row carries `decided_2017_or_later`, so you can drop them. Supreme Court rows are all 2005–2016.
-   - **Leak check.** We checked these rows against InLegalNER dev and test. MinHash found no near-duplicates. Word 8-gram overlaps are all shared boilerplate, such as court header templates, statutory text and frequently quoted precedent. No test document appears in the data. See `DECISIONS.md`, 2026-12-11 16:05, in the model repository.
+   - **Leak check.** We checked these rows against InLegalNER dev and test. MinHash found no near-duplicates. Word 8-gram overlaps are all shared boilerplate, such as court header templates, statutory text and frequently quoted precedent. No test document appears in the data. See `DECISIONS.md`, 2026-12-11 15:36, in the model repository.
    - Text is extracted with PyMuPDF. Page furniture is removed: margin letters, running heads, repeated headers and page numbers.
    - The text is then split into passages of 120–600 characters.
    - For High Court documents, passages containing cues for weak entity types (banks, departments, villages, case numbers and similar) are favoured, up to 70% per document. These cues are used only to choose passages, never as labels.
