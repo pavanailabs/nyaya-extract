@@ -96,7 +96,7 @@ Entities are listed in order of appearance, with repeats. Offsets are not stored
   - Studying how silver labels compare with expert labels. Our ablation, reported in the model card, shows:
     - Adding the consensus configs to InLegalNER train gave **no measurable gain** on InLegalNER dev at equal hyperparameters.
     - `adaptive_only` alone, used to fine-tune Qwen3.5-4B, reaches 0.513 micro-F1 on InLegalNER test, against 0.298 untuned and 0.412 for Qwen3.5-397B zero-shot. On judgment sentences it scores 0.760, against 0.869 for the expert-trained model. Preambles remain weak (0.183), because this config has few preamble labels.
-    - `adaptive_only` + `adaptive_preambles` (ablation (f)): TODO-FS
+    - `adaptive_only` + `adaptive_preambles` (ablation (f)) reaches 0.797 on test, and 0.868 on preambles. Without the rows decided in 2017 or later (ablation f-strict), it reaches 0.791 overall and 0.847 on preambles, against 0.412 for the 397B model. We quote the f-strict numbers.
 - **Not for:** evaluation. These are silver labels. Use the expert-annotated InLegalNER dev and test splits to measure models.
 - **Known label biases:**
   - **Consensus filtering favours easy rows.** ORG, GPE and COURT had the lowest agreement, so they are underrepresented in the consensus configs.

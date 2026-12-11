@@ -21,6 +21,7 @@ MODELS = {  # label shown in the chart -> test metrics file
     "Qwen3.5-397B zero-shot": "runs/b2_qwen35_397b_defs/test_metrics.json",
     "(e) Adaptive Data only": "runs/run_e/test_metrics.json",
     "(f) Adaptive Data only + preamble Blueprint": "runs/run_f/test_metrics.json",
+    "(f-strict) same, no rows decided 2017+": "runs/run_fs/test_metrics.json",
     "(c) Nyaya-Extract released": "runs/run_c/test_metrics.json",
 }
 OUT = "release/visualize"

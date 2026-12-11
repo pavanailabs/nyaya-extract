@@ -34,9 +34,9 @@ Target length 2:50–3:00. You on camera for the open and close; screen recordin
 
 **Say:** "The dev breakdown showed why. The expert test set labels headers by its own convention: five entity types, and lawyers without honorifics. So I wrote a second Blueprint just for headers. I checked it on a hundred held-out headers, where it scored 0.75 F1 before any training, and then froze it."
 
-**On screen:** Visualize chart 2, before and after: judgment vs preamble F1 for (e) and (f).
+**On screen:** Visualize chart 2, before and after: judgment vs preamble F1 for (e) and (f-strict).
 
-**Say:** "After retraining, headers went from 0.18 to 0.87, and judgment sentences didn't move. The model trained only on Adaption's labels now scores 0.80 overall, almost double the 397B model."
+**Say:** "After retraining, headers went from 0.18 to 0.85, and judgment sentences didn't move. The model trained only on Adaption's labels now scores 0.79 overall, almost double the 397B model."
 
 ## 2:20–2:45 · Rigour
 

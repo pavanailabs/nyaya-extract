@@ -1,6 +1,6 @@
 # Nyaya-Extract: submission summary
 
-**One line:** a 4B open-weights model that turns Indian court judgments into structured legal entities as strict JSON. It scores 0.887 F1 on an expert-labelled, time-split public test set, against 0.298 for its untuned base and 0.412 for a 100× larger model. Trained on Adaption's Adaptive Data labels alone, with no expert-labelled training rows, the same 4B model scores 0.797, almost double the 397B model.
+**One line:** a 4B open-weights model that turns Indian court judgments into structured legal entities as strict JSON. It scores 0.887 F1 on an expert-labelled, time-split public test set, against 0.298 for its untuned base and 0.412 for a 100× larger model. Trained on Adaption's Adaptive Data labels alone, with no expert-labelled training rows, the same 4B model scores 0.791, almost double the 397B model.
 
 | | |
 |---|---|
@@ -44,15 +44,16 @@
   - On judgment sentences, it closes about three quarters of the gap to the expert-trained model.
 - **Ablation (f), a preamble Blueprint.** We diagnosed why (e) failed on preambles and fixed it with Adaption, under a pre-registered plan.
   - The preamble Blueprint raised Adaptive Data's own label quality on held-out train preambles from **0.198 to 0.750 F1**, and LAWYER from 0 to 0.906.
-  - **Retrained on (e)'s data plus 1,041 preambles labelled this way** (the primary result, pre-registered):
-    - test preamble F1 went from 0.183 to **0.868**: +0.685, paired CI +0.662 to +0.707;
+  - **Retrained on (e)'s data plus the preambles labelled this way** (pre-registered; f-strict numbers, see the correction below):
+    - test preamble F1 went from 0.183 to **0.847**: +0.664, paired CI +0.638 to +0.688;
     - judgment sentences were unchanged, as the pre-registered guardrail required;
-    - overall test F1 is **0.797**, closing 85% of the gap between the untuned base and the expert-trained model;
-    - **+0.384 over the 397B model**.
+    - overall test F1 is **0.791**, closing 84% of the gap between the untuned base and the expert-trained model;
+    - **+0.379 over the 397B model**.
   - Human labels involved are disclosed in full: the 24 Blueprint few-shots, up to 300 train preambles used only to choose the Blueprint version, and 292 preambles from official court records.
   - **A correction we found ourselves.** 264 High Court rows were decided in 2017 or later, despite coming from 2012–2016 corpus partitions.
     - A leak check found no test documents in the training data.
-    - A pre-registered retrain without those rows scores TODO-FS.
+    - The run with them, (f), scored 0.797 overall and 0.868 on preambles.
+    - A pre-registered retrain without them (f-strict) scores 0.791 and 0.847. That is slightly lower, outside its CI, so the numbers above are the f-strict ones.
     - The released model is unaffected.
 - **Honesty about limits.** Adding Adaption data on top of the 11k expert rows did **not** measurably improve dev F1. Our control run (a′) showed that an earlier apparent gain came from an extra epoch, and we retracted it publicly in `DECISIONS.md` and the model card.
 
