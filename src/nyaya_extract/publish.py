@@ -7,6 +7,7 @@ Usage:
   python -m nyaya_extract.publish --hf            # model + dataset repos on HF (private)
   python -m nyaya_extract.publish --kaggle        # model + instance + dataset on Kaggle (private)
   python -m nyaya_extract.publish --hf --public   # make HF repos public
+  python -m nyaya_extract.publish --kaggle-update "msg"   # refresh Kaggle card + dataset (no weight re-upload)
 """
 
 from __future__ import annotations
@@ -44,11 +45,23 @@ def kaggle() -> None:
     run("datasets", "create", "-p", os.path.join(OUT, "kaggle_dataset"), "--dir-mode", "zip")
 
 
+def kaggle_update(message: str) -> None:
+    """Refresh an existing Kaggle release without re-uploading the 8.6 GB weights: the model's card
+    (metadata only) and a new version of the (small) dataset."""
+    def run(*args: str) -> None:
+        print("$ kaggle", " ".join(args))
+        subprocess.run(["kaggle", *args], check=True)
+
+    run("models", "update", "-p", os.path.join(OUT, "kaggle_model"))
+    run("datasets", "version", "-p", os.path.join(OUT, "kaggle_dataset"), "-m", message, "--dir-mode", "zip")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hf", action="store_true")
     ap.add_argument("--kaggle", action="store_true")
     ap.add_argument("--public", action="store_true")
+    ap.add_argument("--kaggle-update", metavar="MESSAGE", help="update an existing Kaggle release (card + dataset version)")
     a = ap.parse_args()
     load_dotenv(".env")
     if a.public:
@@ -59,6 +72,8 @@ def main() -> None:
         hf(a.public)
     if a.kaggle:
         kaggle()
+    if a.kaggle_update:
+        kaggle_update(a.kaggle_update)
 
 
 if __name__ == "__main__":

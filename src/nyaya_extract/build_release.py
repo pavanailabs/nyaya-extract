@@ -33,6 +33,19 @@ DATA = {
     "adaptive_preambles": ("data/sft/f/hc_pre_gated.jsonl", "adaptive_data_preamble_v1"),
 }
 _DECIDED = re.compile(r"_(\d{4})-\d\d-\d\d")  # High Court CNR ids end in the decision date
+ABLATIONS_README = """# Ablation adapters (not the released model)
+
+LoRA adapters on `Qwen/Qwen3.5-4B`, trained with Adaption AutoScientist on **Adaptive Data labels only**. No InLegalNER
+training rows were used; the two labelling Blueprints contain 24 InLegalNER-train few-shots (see the model card). They are published so that the Adaptive-Data-only results in the model card can be checked.
+
+| Folder | Run | Training data | InLegalNER test micro-F1 |
+|---|---|---|---|
+| `f_strict_adapter/` | (f-strict), the number we quote | `adaptive_only` + `adaptive_preambles`, without rows decided in 2017 or later (12,042 rows) | 0.791 |
+| `f_adapter/` | (f) | `adaptive_only` + `adaptive_preambles` (12,306 rows) | 0.797 |
+
+Load with PEFT on the base model's `Qwen3_5ForConditionalGeneration` class, as `merge_adapter.py` in the GitHub repo
+does; `AutoModelForCausalLM` silently ignores the adapter keys. Use the same prompt as the released model.
+"""
 ABLATION_ADAPTERS = {"f_adapter": "models/run_f/adapter", "f_strict_adapter": "models/run_fs/adapter"}
 REPORTS = ["data/sft/b_consensus.report.json", "data/sft/hc_consensus.report.json",
            "data/sft/e/sc_a1_verified.report.json", "data/sft/e/hc_a1_verified.report.json"]
@@ -100,6 +113,9 @@ def build_model(model_dir: str, out: str, allow: bool) -> None:
         cfg = json.load(open(os.path.join(dst, "adapter_config.json")))
         cfg["base_model_name_or_path"] = PUBLIC_BASE
         json.dump(cfg, open(os.path.join(dst, "adapter_config.json"), "w"), indent=2)
+    if os.path.isdir(os.path.join(m, "ablations")):
+        with open(os.path.join(m, "ablations", "README.md"), "w") as f:
+            f.write(ABLATIONS_README)
     _copy(card, os.path.join(m, "README.md"))
     _copy("runs/DECISIONS.md", os.path.join(m, "DECISIONS.md"))
     for png in sorted(glob.glob("release/visualize/*.png")):  # Adaption Visualize charts, linked from the card
